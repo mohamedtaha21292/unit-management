@@ -224,8 +224,10 @@ function openActions(){return S.actions.filter(a=>a.status!=='done')}
 function openIncidents(){return S.incidents.filter(i=>i.status!=='closed')}
 function kpiMonths(){return Object.keys(S.kpis).sort()}
 function lastKpi(){const m=kpiMonths();return m.length?S.kpis[m[m.length-1]]:null}
+function totalCases(v){v=v||{};return (+v.meda||0)+(+v.colon||0)+(+v.both||0)+(+v.ercp||0)}
+function ktotText(){return 'إجمالي الحالات: '+num(totalCases(F.kpiVals||{}))}
 function kpiRows(v){const t=S.targets;const rows=[];
- const cases=+v.cases||0,compl=+v.compl||0;
+ const cases=totalCases(v),compl=+v.compl||0;
  rows.push({k:'cases',ar:'إجمالي الحالات',val:cases,tar:t.cases,ok:cases>=t.cases,unit:'حالة',dir:'up',pct:t.cases?Math.min(100,Math.round(cases*100/t.cases)):0});
  rows.push({k:'compl',ar:'معدل المضاعفات',val:cases?(compl*100/cases):0,tar:t.compl,ok:cases?((compl*100/cases)<=t.compl):true,unit:'%',dir:'down'});
  return rows}
@@ -318,7 +320,7 @@ function viewHome(){
  +'</div></div>'
  +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div>'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+fdate(la.date)+' · '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
- +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(fm(lk.m)+' · '+num(lk.cases)+' حالة · '+kbad+' تحت المستهدف'):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
+ +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(fm(lk.m)+' · '+num(totalCases(lk))+' حالة · '+kbad+' تحت المستهدف'):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
  +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'% · '+team.list.length+' زميل'):'قيّم الفريق من هنا','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
  +sec('inc','b4','الإبلاغ عن الحوادث والتحقيق','Incident Reporting & Investigation',incs.length?(incs.length+' حادثة مفتوحة · أقدمها '+oldest+' يوم'):'لا توجد حوادث مفتوحة','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01')
  +'</div>'
@@ -431,11 +433,13 @@ function viewKpi(){
  let h=H+'<div class="card"><div class="h2">الشهر <span class="e">MONTH</span></div><div class="chips">'
  +months.map(m=>'<button class="chip sm'+(m===sel?' on':'')+'" onclick="setMonth(\''+m+'\')">'+fm(m)+'</button>').join('')+'</div></div>';
  h+='<div class="card"><div class="h2">أرقام الشهر <span class="e">MONTHLY FIGURES</span></div>'
- +'<div class="row"><div><label class="f">إجمالي الحالات</label><input type="number" inputmode="numeric" id="i_cases" value="'+(v.cases||'')+'" oninput="kpiSet(\'cases\',this.value)"></div>'
- +'<div><label class="f">مضاعفات</label><input type="number" inputmode="numeric" id="i_compl" value="'+(v.compl||'')+'" oninput="kpiSet(\'compl\',this.value)"></div></div>'
- +'<div class="row"><div><label class="f">مناظير علوية</label><input type="number" inputmode="numeric" value="'+(v.upper||'')+'" oninput="kpiSet(\'upper\',this.value)"></div>'
- +'<div><label class="f">قولون</label><input type="number" inputmode="numeric" value="'+(v.colon||'')+'" oninput="kpiSet(\'colon\',this.value)"></div></div>'
- +'<div><label class="f">ERCP</label><input type="number" inputmode="numeric" value="'+(v.ercp||'')+'" oninput="kpiSet(\'ercp\',this.value)"></div>'
+ +'<div class="row"><div><label class="f">معدة</label><input type="number" inputmode="numeric" id="i_meda" value="'+(v.meda||'')+'" oninput="kpiSet(\'meda\',this.value)"></div>'
+ +'<div><label class="f">قولون</label><input type="number" inputmode="numeric" id="i_colon" value="'+(v.colon||'')+'" oninput="kpiSet(\'colon\',this.value)"></div></div>'
+ +'<div class="row"><div><label class="f">معدة وقولون</label><input type="number" inputmode="numeric" id="i_both" value="'+(v.both||'')+'" oninput="kpiSet(\'both\',this.value)"></div>'
+ +'<div><label class="f">ERCP</label><input type="number" inputmode="numeric" id="i_ercp" value="'+(v.ercp||'')+'" oninput="kpiSet(\'ercp\',this.value)"></div></div>'
+ +'<div class="mut" id="ktot" style="margin-top:10px;font-weight:800;color:var(--pri)">'+ktotText()+'</div>'
+ +'<label class="f">المضاعفات</label><div class="row"><div><input type="number" inputmode="numeric" id="i_compl" value="'+(v.compl==null||v.compl===''?'':v.compl)+'" oninput="kpiSet(\'compl\',this.value)"></div>'
+ +'<button class="chip sm'+((String(v.compl)==='0')?' on':'')+'" id="noc" style="flex:none;white-space:nowrap;padding:0 14px" onclick="noCompl()">لا يوجد مضاعفات</button></div>'
  +'<button class="btn" style="margin-top:14px" onclick="saveKpi()">حفظ أرقام '+fm(sel)+'</button>'
  +'<div class="mut" style="text-align:center;margin-top:8px">أرقام الوحدة فقط — بدون أي بيانات مرضى</div></div>';
  h+='<div id="kpibox">'+kpiBox()+'</div>';
@@ -445,27 +449,34 @@ function viewKpi(){
 function kpiBox(){
  const v=F.kpiVals||{};const rows=kpiRows(v);
  let h='<div class="card"><div class="h2">مؤشرات '+fm(F.kpiM||mk())+' <span class="e">VS TARGET</span></div>';
- if(!v.cases)h+='<div class="empty">سجّل أرقام الشهر فوق وهتظهر المؤشرات هنا.</div>';
+ if(!totalCases(v))h+='<div class="empty">سجّل أرقام الشهر فوق وهتظهر المؤشرات هنا.</div>';
  rows.forEach(r=>{const c=r.ok?'var(--ok)':'var(--bad)';
   h+='<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline">'
   +'<span style="font-size:13.5px;font-weight:600">'+r.ar+'</span>'
   +'<b style="font-size:15px;color:'+c+'">'+(r.unit==='%'?r.val.toFixed(1):num(r.val))+(r.unit==='%'?'%':'')+'</b></div>';
-  if(r.dir==='up')h+='<div class="bar"><i style="width:'+(v.cases?r.pct:0)+'%;background:'+c+'"></i></div>';
+  if(r.dir==='up')h+='<div class="bar"><i style="width:'+(totalCases(v)?r.pct:0)+'%;background:'+c+'"></i></div>';
   h+='<div class="mut">'+(r.dir==='up'?'الهدف ':'الحد الأقصى ')+r.tar+(r.unit==='%'?'%':' حالة')+(r.ok?' · ✓ مطابق':' · × يحتاج تصحيح')+'</div></div>'});
  h+='</div>';return h}
 function trendCard(){
  const months=[];const d=new Date();
  for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(mk(x))}
- const vals=months.map(m=>({m,v:S.kpis[m]?(+S.kpis[m].cases||0):null}));
+ const vals=months.map(m=>({m,v:S.kpis[m]?totalCases(S.kpis[m]):null}));
  const max=Math.max.apply(null,vals.map(x=>x.v||0).concat([1]));
  let h='<div class="card"><div class="h2">إجمالي الحالات — ٦ شهور <span class="e">6 MONTH TREND</span></div><div class="spark">';
  vals.forEach(x=>{h+='<div style="height:'+(x.v?(x.v*100/max):2)+'%;'+(x.v?'':'background:var(--bd)')+'"><span>'+MONTHS[+x.m.split('-')[1]-1].slice(0,3)+'</span></div>'});
  h+='</div><div style="height:18px"></div><div class="sub">'+vals.filter(x=>x.v!=null).map(x=>fm(x.m)+': '+num(x.v)).join(' · ')+'</div></div>';
  return h}
 function setMonth(m){F.kpiM=m;F.kpiVals=Object.assign({m:m},S.kpis[m]||{});render()}
-function kpiSet(k,v){F.kpiVals[k]=v===''?'':+v;document.getElementById('kpibox').innerHTML=kpiBox()}
+function kpiSet(k,v){F.kpiVals[k]=v===''?'':+v;
+ var b=document.getElementById('kpibox');if(b)b.innerHTML=kpiBox();
+ var t=document.getElementById('ktot');if(t)t.textContent=ktotText();
+ var n=document.getElementById('noc');if(n&&k==='compl')n.classList.toggle('on',String(F.kpiVals.compl)==='0')}
+function noCompl(){F.kpiVals.compl=0;var i=document.getElementById('i_compl');if(i)i.value=0;
+ var n=document.getElementById('noc');if(n)n.classList.add('on');
+ var b=document.getElementById('kpibox');if(b)b.innerHTML=kpiBox();
+ var t=document.getElementById('ktot');if(t)t.textContent=ktotText()}
 function saveKpi(){const m=F.kpiM||mk();const v=Object.assign({m:m},F.kpiVals);v.m=m;
- if(!(+v.cases>0)){toast('اكتب إجمالي الحالات الأول');return}
+ if(!(totalCases(v)>0)){toast('اكتب أرقام الشهر الأول');return}
  S.kpis[m]=v;save();toast('تم حفظ أرقام '+fm(m));render()}
 function targetsSheet(){
  openSheet('المستهدفات الشهرية','<label class="f">إجمالي الحالات (شهرياً)</label><input type="number" id="t_cases" value="'+S.targets.cases+'">'
@@ -712,9 +723,9 @@ function seedDemo(){
  S2.incidents.push({id:uid('in'),no:'2026-02',date:D(6),type:'شكوى مريض',sev:'mid',desc:'تأخر موعد الحالة ساعتين عن الموعد المحدد',imm:'تم الاعتذار وإعادة الجدولة',owner:'م. محمد طه',status:'invest',cause:'',actions:[],closedAt:''});
  S2.incidents.push({id:uid('in'),no:'2026-03',date:D(44),type:'إصابة وخز إبرة',sev:'mid',desc:'وخز إبرة أثناء التخلص من المخلفات',imm:'تم اتباع بروتوكول ما بعد التعرض',owner:'م. محمد طه',status:'closed',cause:'عدم استخدام الحاوية الآمنة',actions:[],closedAt:D(20)});
  S2.seq=4;
- S2.kpis[M(2)]={m:M(2),cases:268,upper:150,colon:78,ercp:22,compl:3};
- S2.kpis[M(1)]={m:M(1),cases:291,upper:163,colon:84,ercp:26,compl:2};
- S2.kpis[M(0)]={m:M(0),cases:276,upper:158,colon:76,ercp:24,compl:4};
+ S2.kpis[M(2)]={m:M(2),meda:150,colon:78,both:18,ercp:22,compl:3};
+ S2.kpis[M(1)]={m:M(1),meda:163,colon:84,both:18,ercp:26,compl:2};
+ S2.kpis[M(0)]={m:M(0),meda:158,colon:76,both:18,ercp:24,compl:4};
  const a1=S2.audits[2];
  S2.actions.push({id:uid('ac'),title:'مراقبة العلامات الحيوية أثناء التهدئة',owner:'أ. سارة',due:D(-2),src:'audit',ref:a1.id,status:'open'});
  S2.actions.push({id:uid('ac'),title:'صيانة دورية موثقة لجهاز التنظير',owner:'الهندسة الطبية',due:D(1),src:'inc',ref:S2.incidents[0].id,status:'open'});
