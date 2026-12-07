@@ -42,6 +42,20 @@ main{padding:12px 12px 96px;max-width:760px;margin:auto}
 .sec .t3{font-size:11.5px;color:var(--mut);margin-top:4px}
 .sec .go{color:var(--mut);flex:none}
 .sec.b2{border-inline-start-color:#14707a}.sec.b3{border-inline-start-color:#0e7490}.sec.b4{border-inline-start-color:#b45309}.sec.b5{border-inline-start-color:#dc2626}
+.secgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stile{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--pri);border-radius:16px;padding:12px 12px 10px;box-shadow:var(--sh);cursor:pointer;display:flex;flex-direction:column;min-height:126px}
+.stile:active{opacity:.72}
+.stile .sic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:7px}
+.stile .st1{font-size:13.5px;font-weight:800;line-height:1.35}
+.stile .st2{font-size:9px;color:var(--mut);direction:ltr;text-align:right;letter-spacing:.2px;line-height:1.35;margin-top:2px}
+.stile .st3{font-size:10.5px;color:var(--mut);margin-top:auto;padding-top:7px;line-height:1.4}
+.stile.b1{border-top-color:#0f5a5f}.stile.b1 .sic{background:rgba(15,90,95,.12);color:#0f5a5f}
+.stile.b2{border-top-color:#b45309}.stile.b2 .sic{background:rgba(180,83,9,.13);color:#b45309}
+.stile.b3{border-top-color:#6d28d9}.stile.b3 .sic{background:rgba(109,40,217,.12);color:#6d28d9}
+.stile.b4{border-top-color:#dc2626}.stile.b4 .sic{background:rgba(220,38,38,.12);color:#dc2626}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 13px 8px 11px;font:inherit;font-weight:800;font-size:13px;color:var(--pri);box-shadow:var(--sh);margin-bottom:10px;cursor:pointer}
+.back:active{opacity:.7}
+.nw{white-space:nowrap}
 .btn{border:0;background:var(--pri);color:#fff;padding:13px;border-radius:12px;font:inherit;font-weight:700;width:100%;cursor:pointer;font-size:15px}
 .btn.sm{padding:10px;font-size:13.5px;margin-bottom:8px}
 .btn.gh{background:none;color:var(--pri);border:1.5px solid var(--pri)}
@@ -279,7 +293,7 @@ function render(){
  const c=cur();
  const views={home:viewHome,audit:viewAudit,kpi:viewKpi,perf:viewPerf,inc:viewInc,follow:viewFollow};
  const f=views[c.v]||viewHome;
- document.getElementById('app').innerHTML=f(c.id)+footer();
+ document.getElementById('app').innerHTML=(c.v!=='home'?backBar():'')+f(c.id)+footer();
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===c.v));
  const n=document.getElementById('nav');
  if(n){const b=buckets();n.innerHTML=navHTML(b)}
@@ -319,12 +333,12 @@ function viewHome(){
  +'<div style="flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:8px"><div style="font-weight:800;font-size:17px">'+incs.length+'</div><div class="mut">حوادث مفتوحة</div></div>'
  +'<div style="flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:8px"><div style="font-weight:800;font-size:17px">'+(oldest||'—')+'</div><div class="mut">أقدم حادثة (يوم)</div></div>'
  +'</div></div>'
- +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div>'
- +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+fdate(la.date)+' · '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
- +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(fm(lk.m)+' · '+num(totalCases(lk))+' حالة · '+kbad+' تحت المستهدف'):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
- +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'% · '+team.list.length+' زميل'):'قيّم الفريق من هنا','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
- +sec('inc','b4','الإبلاغ عن الحوادث والتحقيق','Incident Reporting & Investigation',incs.length?(incs.length+' حادثة مفتوحة · أقدمها '+oldest+' يوم'):'لا توجد حوادث مفتوحة','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01')
- +'</div>'
+ +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
+ +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
+ +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(num(totalCases(lk))+' حالة · '+fm(lk.m)):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
+ +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'%'):'قيّم الفريق من هنا','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
+ +sec('inc','b4','الإبلاغ عن الحوادث والتحقيق','Incident Reporting & Investigation',incs.length?(incs.length+' حادثة مفتوحة'):'لا توجد حوادث مفتوحة','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01')
+ +'</div></div>'
  +'<div class="card" style="border-inline-start:5px solid var(--pri);cursor:pointer" onclick="go(\'follow\')">'
  +'<div class="h2">نقطة المتابعة <span class="e">FOLLOW-UP</span></div>'
  +'<div class="sub">كل حاجة لسه مفتوحة في النظام في قائمة واحدة: حوادث، إجراءات تصحيحية بمسؤول ومدة، مراجعات مستحقة، ومؤشرات تحت المستهدف.</div>'
@@ -334,9 +348,10 @@ function viewHome(){
  +'<button class="btn gh sm" onclick="printReport()">تقرير للإدارة (طباعة / PDF)</button>'}
 function secHead(en,ar){return '<div class="sechd"><div class="e">'+en+'</div><div class="a">'+ar+'</div></div>'}
 function sec(r,cls,t1,t2,t3,path){
- return '<div class="sec '+cls+'" onclick="go(\''+r+'\')"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></div>'
- +'<div class="tx"><div class="t1">'+t1+'</div><div class="t2">'+t2+'</div><div class="t3">'+t3+'</div></div>'
- +'<div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>'}
+ return '<div class="stile '+cls+'" onclick="go(\''+r+'\')"><div class="sic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></div>'
+ +'<div class="st1">'+t1+'</div><div class="st2">'+t2+'</div><div class="st3">'+t3+'</div></div>'}
+function st3(){var a=[].slice.call(arguments);return a.map(function(x,i){return '<span class="nw">'+x+(i<a.length-1?' ·':'')+'</span>'}).join(' ')}
+function backBar(){return '<button class="back" onclick="go(\'home\')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>رجوع للأقسام</button>'}
 
 /* ================= 1) AUDIT ================= */
 function viewAudit(id){
