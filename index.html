@@ -707,12 +707,12 @@ function reportHTML(){
  kpiMonths().slice().reverse().slice(0,12).forEach(m=>{
   const v=S.kpis[m],rows=kpiRows(v),tot=totalCases(v),comp=+v.compl||0,rate=tot?(comp*100/tot):0;
   const okAll=rows.every(r=>r.ok);
-  kp+=TR([fm(m),num(v.meda||0),num(v.colon||0),num(v.both||0),num(v.ercp||0),'<b>'+num(tot)+'</b>',num(comp),rate.toFixed(1)+'%',chip(okAll?'مطابق':'يحتاج تصحيح',okAll?C.ok:C.bad)]);
+  kp+=TR([fm(m),num(v.meda||0),num(v.colon||0),num(v.both||0),num(v.ercp||0),'<b>'+num(tot)+'</b>',num(comp),rate.toFixed(1)+'%',chip(okAll?'✓':'✗',okAll?C.ok:C.bad)]);
  });
  if(kp){
   const t=S.targets;
   kp=T(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],kp,560)
-   +'<div style="font-size:9px;color:'+C.mut+';margin-top:4px">المستهدف: '+num(t.cases||0)+' حالة شهرياً · الحد الأقصى للمضاعفات '+num(t.compl||0)+'% · الإجمالي يُحسب من الأربعة تلقائياً.</div>';
+   +'<div style="font-size:9px;color:'+C.mut+';margin-top:4px">المستهدف: '+num(t.cases||0)+' حالة شهرياً · الحد الأقصى للمضاعفات '+num(t.compl||0)+'% · الإجمالي يُحسب من الأربعة تلقائياً.<br>الحالة: <b style="color:'+C.ok+'">✓</b> مطابق للمستهدف · <b style="color:'+C.bad+'">✗</b> يحتاج تصحيح.</div>';
  }
  h+=sec('1','مؤشرات الأداء','KEY PERFORMANCE INDICATORS',C.blue,kp,'لا توجد أرقام شهرية مسجلة بعد.');
 
@@ -734,7 +734,7 @@ function reportHTML(){
  S.incidents.slice().sort((x,y)=>y.date<x.date?-1:1).slice(0,20).forEach(i=>{
   const sv=(SEVS.find(s=>s.k===i.sev)||{}).ar||'',st=(ISTATUS.find(s=>s.k===i.status)||{}).ar||'';
   const col=i.status==='closed'?C.ok:i.status==='investigating'?C.warn:C.bad;
-  ic+=TR(['#'+esc(i.no||''),fshort(i.date),esc(i.type),sv,chip(st,col),i.status==='closed'?'—':ago(i.date)+' يوم']);
+  ic+=TR(['#'+esc(i.no||''),fshort(i.date),esc(i.type),sv,chip(i.status==='closed'?'مغلق':'مفتوح',col),i.status==='closed'?'—':ago(i.date)+' يوم']);
  });
  h+=sec('4','الإبلاغ عن الحوادث والتحقيق','INCIDENT REPORTING & INVESTIGATION',C.bad,ic?T(['الرقم','التاريخ','النوع','الخطورة','الحالة','مفتوحة'],ic,460):'','لا توجد حوادث مسجلة.');
 
