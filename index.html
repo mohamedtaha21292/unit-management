@@ -745,7 +745,7 @@ function cvTick(){
  const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',year:'numeric'}).formatToParts(now);
  const g=k=>{const x=p.find(y=>y.type===k);return x?x.value:''};
  const de=document.getElementById('cvDate');
- if(de)de.textContent=(AR_WD[wd]||'')+' '+arNum(g('day'))+' '+MONTHS[+g('month')-1]+' '+arNum(g('year'));
+ if(de)de.textContent=(AR_WD[wd]||'')+' '+arNum(+g('day'))+' '+MONTHS[+g('month')-1]+' '+arNum(g('year'));
  const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
  const te=document.getElementById('cvTime');if(te)te.textContent=t;
 }
