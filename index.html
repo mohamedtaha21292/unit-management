@@ -13,14 +13,14 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a1d;--card:#182428;--tx:#e6f0f1;--mut:#8fa6ab;--pri:#2fb3ac;--pri2:#1f8f8f;--bd:#27393d;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--sh:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
-.hd{background:linear-gradient(135deg,#0a434a,#14707a);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 40px;border-radius:0 0 28px 28px;display:flex;align-items:center;gap:11px;position:relative}
+.hd{background:linear-gradient(135deg,#0a434a,#14707a);color:#fff;padding:calc(11px + env(safe-area-inset-top,0px)) 14px 33px;border-radius:0 0 28px 28px;display:flex;align-items:center;gap:11px;position:relative}
 .lg{flex:none;width:52px;height:52px;background:#fff;border-radius:15px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.2)}
 .lg img{width:38px;height:38px}
 .hd .ar{font-size:18px;font-weight:800;line-height:1.25}
 .hd .en{font-size:10.5px;letter-spacing:1.6px;opacity:.85;direction:ltr;text-align:right}
 .hd .dp{display:inline-block;margin-top:5px;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:11px;font-size:11.5px}
 .gear{margin-inline-start:auto;background:rgba(255,255,255,.16);border:0;color:#fff;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
-.dt{color:var(--mut);font-size:12.5px;text-align:center;margin:-22px 14px 0;position:relative;background:var(--card);border-radius:12px;padding:7px 6px;box-shadow:var(--sh);font-weight:600}
+.dt{color:var(--mut);font-size:12px;text-align:center;margin:-19px 14px 0;position:relative;background:var(--card);border-radius:12px;padding:6px;box-shadow:var(--sh);font-weight:600}
 main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:760px;margin:auto}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
 .card.pad0{padding:6px 14px}
@@ -28,10 +28,10 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .h2 .e{font-size:10px;letter-spacing:1px;color:var(--mut);font-weight:600;direction:ltr}
 .mut{color:var(--mut);font-size:12.5px}
 .sub{color:var(--mut);font-size:12.5px;line-height:1.6}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
-.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 8px;text-align:center;box-shadow:var(--sh);cursor:pointer}
-.tile .n{font-size:24px;font-weight:800;line-height:1.1}
-.tile .l{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.3}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:7px 6px 6px;text-align:center;box-shadow:var(--sh);cursor:pointer}
+.tile .n{font-size:19px;font-weight:800;line-height:1.1}
+.tile .l{font-size:10px;color:var(--mut);margin-top:1px;line-height:1.25}
 .tile.bad .n{color:var(--bad)}.tile.warn .n{color:var(--warn)}.tile.ok .n{color:var(--ok)}
 .sec{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--bd);border-inline-start:5px solid var(--pri);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--sh);cursor:pointer}
 .sec:active{opacity:.75}
@@ -53,9 +53,18 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .stile.b2{border-top-color:#b45309}.stile.b2 .sic{background:rgba(180,83,9,.13);color:#b45309}
 .stile.b3{border-top-color:#6d28d9}.stile.b3 .sic{background:rgba(109,40,217,.12);color:#6d28d9}
 .stile.b4{border-top-color:#dc2626}.stile.b4 .sic{background:rgba(220,38,38,.12);color:#dc2626}
-.back{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 13px 8px 11px;font:inherit;font-weight:800;font-size:13px;color:var(--pri);box-shadow:var(--sh);margin-bottom:10px;cursor:pointer}
+.back{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:5px 10px 5px 8px;font:inherit;font-weight:800;font-size:11.5px;color:var(--pri);box-shadow:var(--sh);margin-bottom:8px;cursor:pointer}
 .back:active{opacity:.7}
 .nw{white-space:nowrap}
+.card.stat{padding:10px 12px;margin-bottom:10px}
+.card.stat .h2{margin-bottom:7px;font-size:13px}
+.srow{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.ring.sm{width:42px;height:42px;font-size:11px}
+.ring.sm i{width:32px;height:32px}
+.mini{display:flex;gap:6px}
+.mini>div{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:5px 3px}
+.mini b{display:block;font-weight:800;font-size:15px;line-height:1.2}
+.mini span{display:block;font-size:9.5px;color:var(--mut);line-height:1.25;margin-top:1px}
 .stile.wide{grid-column:1/-1;min-height:0}
 .stile.wide .top{display:flex;align-items:center;gap:10px}
 .stile.wide .sic{margin-bottom:0}
@@ -310,15 +319,14 @@ function viewHome(){
  +'<div class="tile '+(openAll?'warn':'ok')+'" onclick="go(\'follow\')"><div class="n">'+openAll+'</div><div class="l">مفتوح للمتابعة</div></div>'
  +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')"><div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div></div>'
  +'</div>'
- +'<div class="card"><div class="h2">حالة الوحدة <span class="e">UNIT STATUS</span></div>'
- +'<div style="display:flex;align-items:center;gap:14px">'
- +'<div class="ring" style="--p:'+(la?score(la):0)+'%"><i>'+(la?score(la):'—')+'</i></div>'
- +'<div style="flex:1"><div style="font-weight:800;font-size:14px">'+(la?'نتيجة آخر مراجعة '+score(la)+'%':'لم تُسجل مراجعة بعد')+'</div>'
- +'<div class="sub">'+(la?'تاريخ '+fdate(la.date)+' · '+(badItems(la).length?badItems(la).length+' ملاحظة':'بدون ملاحظات'):'ابدأ أول جولة من قسم المراجعة')+'</div></div></div>'
- +'<div style="display:flex;gap:10px;margin-top:12px">'
- +'<div style="flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:8px"><div style="font-weight:800;font-size:17px">'+(team.avg?team.avg+'%':'—')+'</div><div class="mut">متوسط تقييم الفريق</div></div>'
- +'<div style="flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:8px"><div style="font-weight:800;font-size:17px">'+incs.length+'</div><div class="mut">حوادث مفتوحة</div></div>'
- +'<div style="flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:8px"><div style="font-weight:800;font-size:17px">'+(oldest||'—')+'</div><div class="mut">أقدم حادثة (يوم)</div></div>'
+ +'<div class="card stat"><div class="h2">حالة الوحدة <span class="e">UNIT STATUS</span></div>'
++(la?('<div class="srow"><div class="ring sm" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div>'
+ +'<div style="flex:1"><div style="font-weight:800;font-size:13px">آخر مراجعة '+score(la)+'%</div>'
+ +'<div class="sub" style="font-size:11px">'+fdate(la.date)+(badItems(la).length?' · '+badItems(la).length+' ملاحظة':' · بدون ملاحظات')+'</div></div></div>'):'')
+ +'<div class="mini">'
+ +'<div><b>'+(team.avg?team.avg+'%':'—')+'</b><span>متوسط تقييم الفريق</span></div>'
+ +'<div><b>'+incs.length+'</b><span>حوادث مفتوحة</span></div>'
+ +'<div><b>'+(oldest||'—')+'</b><span>أقدم حادثة (يوم)</span></div>'
  +'</div></div>'
  +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
