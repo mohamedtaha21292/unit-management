@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:"Cairo",system-ui
 .hd .dp{display:inline-block;margin-top:5px;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:11px;font-size:11.5px}
 .gear{margin-inline-start:auto;background:rgba(255,255,255,.16);border:0;color:#fff;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
 .dt{color:var(--mut);font-size:12.5px;text-align:center;margin:-22px 14px 0;position:relative;background:var(--card);border-radius:12px;padding:7px 6px;box-shadow:var(--sh);font-weight:600}
-main{padding:12px 12px 96px;max-width:760px;margin:auto}
+main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:760px;margin:auto}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
 .card.pad0{padding:6px 14px}
 .h2{font-size:14px;font-weight:800;color:var(--pri);margin:0 0 10px;display:flex;align-items:center;gap:7px}
@@ -56,6 +56,11 @@ main{padding:12px 12px 96px;max-width:760px;margin:auto}
 .back{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 13px 8px 11px;font:inherit;font-weight:800;font-size:13px;color:var(--pri);box-shadow:var(--sh);margin-bottom:10px;cursor:pointer}
 .back:active{opacity:.7}
 .nw{white-space:nowrap}
+.stile.wide{grid-column:1/-1;min-height:0}
+.stile.wide .top{display:flex;align-items:center;gap:10px}
+.stile.wide .sic{margin-bottom:0}
+.stile .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.stile.b5{border-top-color:#0369a1}.stile.b5 .sic{background:rgba(3,105,161,.12);color:#0369a1}
 .btn{border:0;background:var(--pri);color:#fff;padding:13px;border-radius:12px;font:inherit;font-weight:700;width:100%;cursor:pointer;font-size:15px}
 .btn.sm{padding:10px;font-size:13.5px;margin-bottom:8px}
 .btn.gh{background:none;color:var(--pri);border:1.5px solid var(--pri)}
@@ -86,11 +91,6 @@ label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-w
 .three button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .three button.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
 .three button.na.on{background:var(--mut);border-color:var(--mut);color:#fff}
-.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 -2px 14px rgba(15,90,95,.07)}
-.nav a{flex:1;text-decoration:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;padding:4px 0 2px;position:relative;border-radius:10px;font-weight:600}
-.nav a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nav a.on{color:var(--pri);background:rgba(15,90,95,.07);font-weight:800}
-.nav .cnt{position:absolute;top:1px;inset-inline-start:calc(50% + 8px);background:var(--bad);color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:8px;display:grid;place-items:center;padding:0 3px;font-weight:800}
 .sheet{position:fixed;inset:0;background:rgba(8,32,36,.5);z-index:50;display:none;align-items:flex-end;backdrop-filter:blur(2px)}
 .sheet.on{display:flex}
 .shb{background:var(--card);width:100%;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));animation:up .18s ease-out}
@@ -116,7 +116,7 @@ label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-w
 .kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px dashed var(--bd)}
 .kv:first-child{border-top:0}
 .kv b{font-weight:800}
-.flt{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:736px;margin:auto;z-index:20;display:none}
+.flt{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:736px;margin:auto;z-index:20;display:none}
 .flt.on{display:block}
 .flt .btn{box-shadow:0 6px 18px rgba(15,90,95,.3)}
 .sechd{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 14px;margin-bottom:10px;box-shadow:var(--sh)}
@@ -151,7 +151,7 @@ body.printing main{display:none!important}
 body.printing .dt{display:none}
 @media print{
  body{background:#fff;font-size:12px}
- .hd,.nav,.dt,.flt,.sheet,.cv,.noprint{display:none!important}
+ .hd,.dt,.flt,.sheet,.cv,.noprint{display:none!important}
  main{padding:0;max-width:none}
  .printonly{display:block}
  .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
@@ -191,7 +191,6 @@ body.printing .dt{display:none}
 </header>
 <div class="dt" id="today"></div>
 <main id="app"></main>
-<nav class="nav" id="nav"></nav>
 <div class="flt" id="flt"></div>
 <div class="sheet" id="sheet"><div class="shb" id="sheetBody"></div></div>
 <script>
@@ -293,22 +292,10 @@ function render(){
  const c=cur();
  const views={home:viewHome,audit:viewAudit,kpi:viewKpi,perf:viewPerf,inc:viewInc,follow:viewFollow};
  const f=views[c.v]||viewHome;
- document.getElementById('app').innerHTML=(c.v!=='home'?backBar():'')+f(c.id)+footer();
- document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===c.v));
- const n=document.getElementById('nav');
- if(n){const b=buckets();n.innerHTML=navHTML(b)}
+ document.getElementById('app').innerHTML=backBar()+f(c.id)+footer();
  window.scrollTo(0,0);
  if(c.v==='audit'&&c.id==='new')F.audit=F.audit||{date:ymd(),auditor:'م. محمد طه',res:{},note:''};
 }
-function navHTML(b){
- const it=[['home','الرئيسية','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
- ['audit','المراجعة','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4'],
- ['kpi','المؤشرات','M4 20V11M10 20V4M16 20v-6M22 20H2'],
- ['perf','الأداء','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5'],
- ['inc','الحوادث','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01'],
- ['follow','المتابعة','M4 4h10l-1 3 1 3H4zM4 4v17M14.5 13.5h5M14.5 17.5h5']];
- return it.map(([v,l,d])=>{const cnt=(v==='follow'&&b.late.length)?'<span class="cnt">'+b.late.length+'</span>':'';
-  return '<a href="#/'+v+'" data-v="'+v+'"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+l+cnt+'</a>'}).join('')}
 function footer(){return '<div class="ft">تصميم وتطوير <b>م. محمد طه</b><br>جميع الحقوق محفوظة © · وحدة المناظير</div>'}
 
 /* ================= HOME ================= */
@@ -338,20 +325,25 @@ function viewHome(){
  +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(num(totalCases(lk))+' حالة · '+fm(lk.m)):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
  +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'%'):'قيّم الفريق من هنا','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
  +sec('inc','b4','الإبلاغ عن الحوادث والتحقيق','Incident Reporting & Investigation',incs.length?(incs.length+' حادثة مفتوحة'):'لا توجد حوادث مفتوحة','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01')
- +'</div></div>'
- +'<div class="card" style="border-inline-start:5px solid var(--pri);cursor:pointer" onclick="go(\'follow\')">'
- +'<div class="h2">نقطة المتابعة <span class="e">FOLLOW-UP</span></div>'
- +'<div class="sub">كل حاجة لسه مفتوحة في النظام في قائمة واحدة: حوادث، إجراءات تصحيحية بمسؤول ومدة، مراجعات مستحقة، ومؤشرات تحت المستهدف.</div>'
- +'<div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">'
- +'<span class="badge bad">متأخر '+b.late.length+'</span><span class="badge warn">هذا الأسبوع '+b.week.length+'</span><span class="badge pri">لاحقاً '+b.later.length+'</span></div>'
- +'<button class="btn sm" style="margin-top:12px" onclick="event.stopPropagation();go(\'follow\')">افتح المتابعة</button></div>'
+  +'</div>'
++'<div class="stile wide b5" onclick="go(\'follow\')">'
+ +'<div class="top"><div class="sic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l-1 3 1 3H4zM4 4v17M14.5 13.5h5M14.5 17.5h5"/></svg></div>'
+ +'<div><div class="st1">نقطة المتابعة</div><div class="st2">FOLLOW-UP</div></div></div>'
+ +'<div class="st3" style="margin-top:8px">كل حاجة لسه مفتوحة في قائمة واحدة: حوادث، إجراءات تصحيحية بمسؤول ومدة، مراجعات مستحقة، ومؤشرات تحت المستهدف.</div>'
+ +'<div class="badges"><span class="badge bad">متأخر '+b.late.length+'</span><span class="badge warn">هذا الأسبوع '+b.week.length+'</span><span class="badge pri">لاحقاً '+b.later.length+'</span></div>'
+ +'</div>'
  +'<button class="btn gh sm" onclick="printReport()">تقرير للإدارة (طباعة / PDF)</button>'}
 function secHead(en,ar){return '<div class="sechd"><div class="e">'+en+'</div><div class="a">'+ar+'</div></div>'}
 function sec(r,cls,t1,t2,t3,path){
  return '<div class="stile '+cls+'" onclick="go(\''+r+'\')"><div class="sic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></div>'
  +'<div class="st1">'+t1+'</div><div class="st2">'+t2+'</div><div class="st3">'+t3+'</div></div>'}
 function st3(){var a=[].slice.call(arguments);return a.map(function(x,i){return '<span class="nw">'+x+(i<a.length-1?' ·':'')+'</span>'}).join(' ')}
-function backBar(){return '<button class="back" onclick="go(\'home\')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>رجوع للأقسام</button>'}
+function backBar(){
+ const c=cur(),ar='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+ if(c.v==='home')return '<button class="back" onclick="backToCover()">'+ar+'رجوع لشاشة الدخول</button>';
+ if(c.id)return '<button class="back" onclick="go(\''+c.v+'\')">'+ar+'رجوع</button>';
+ return '<button class="back" onclick="go(\'home\')">'+ar+'رجوع للأقسام</button>'}
+function backToCover(){const c=document.getElementById('cover');if(c){c.style.display='';c.classList.remove('off')}if(!window._cvT){cvTick();window._cvT=setInterval(cvTick,1000)}}
 
 /* ================= 1) AUDIT ================= */
 function viewAudit(id){
@@ -768,7 +760,7 @@ function cvTick(){
 function enterApp(){
  const c=document.getElementById('cover');
  if(c){c.classList.add('off');setTimeout(()=>{c.style.display='none'},260)}
- try{if(window._cvT)clearInterval(window._cvT)}catch(e){}
+ try{if(window._cvT){clearInterval(window._cvT);window._cvT=null}}catch(e){}
 }
 cvTick();window._cvT=setInterval(cvTick,1000);
 
