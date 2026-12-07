@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نظام إدارة الوحدة · مستشفى العربي</title>
+<meta name="theme-color" content="#0f5a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef4f4;--card:#fff;--tx:#17313a;--mut:#5f7780;--pri:#0f5a5f;--pri2:#14707a;--bd:#d5e3e4;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--sh:0 2px 10px rgba(15,90,95,.08);--r:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a1d;--card:#182428;--tx:#e6f0f1;--mut:#8fa6ab;--pri:#2fb3ac;--pri2:#1f8f8f;--bd:#27393d;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--sh:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+.hd{background:linear-gradient(135deg,#0a434a,#14707a);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 40px;border-radius:0 0 28px 28px;display:flex;align-items:center;gap:11px;position:relative}
+.lg{flex:none;width:52px;height:52px;background:#fff;border-radius:15px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.lg img{width:38px;height:38px}
+.hd .ar{font-size:18px;font-weight:800;line-height:1.25}
+.hd .en{font-size:10.5px;letter-spacing:1.6px;opacity:.85;direction:ltr;text-align:right}
+.hd .dp{display:inline-block;margin-top:5px;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:11px;font-size:11.5px}
+.gear{margin-inline-start:auto;background:rgba(255,255,255,.16);border:0;color:#fff;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.dt{color:var(--mut);font-size:12.5px;text-align:center;margin:-22px 14px 0;position:relative;background:var(--card);border-radius:12px;padding:7px 6px;box-shadow:var(--sh);font-weight:600}
+main{padding:12px 12px 96px;max-width:760px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.card.pad0{padding:6px 14px}
+.h2{font-size:14px;font-weight:800;color:var(--pri);margin:0 0 10px;display:flex;align-items:center;gap:7px}
+.h2 .e{font-size:10px;letter-spacing:1px;color:var(--mut);font-weight:600;direction:ltr}
+.mut{color:var(--mut);font-size:12.5px}
+.sub{color:var(--mut);font-size:12.5px;line-height:1.6}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 8px;text-align:center;box-shadow:var(--sh);cursor:pointer}
+.tile .n{font-size:24px;font-weight:800;line-height:1.1}
+.tile .l{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.3}
+.tile.bad .n{color:var(--bad)}.tile.warn .n{color:var(--warn)}.tile.ok .n{color:var(--ok)}
+.sec{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--bd);border-inline-start:5px solid var(--pri);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--sh);cursor:pointer}
+.sec:active{opacity:.75}
+.sec .ic{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(15,90,95,.1);color:var(--pri);display:grid;place-items:center}
+.sec .tx{flex:1;min-width:0}
+.sec .t1{font-size:15.5px;font-weight:800}
+.sec .t2{font-size:10.5px;color:var(--mut);direction:ltr;text-align:right;letter-spacing:.4px;margin-top:1px}
+.sec .t3{font-size:11.5px;color:var(--mut);margin-top:4px}
+.sec .go{color:var(--mut);flex:none}
+.sec.b2{border-inline-start-color:#14707a}.sec.b3{border-inline-start-color:#0e7490}.sec.b4{border-inline-start-color:#b45309}.sec.b5{border-inline-start-color:#dc2626}
+.btn{border:0;background:var(--pri);color:#fff;padding:13px;border-radius:12px;font:inherit;font-weight:700;width:100%;cursor:pointer;font-size:15px}
+.btn.sm{padding:10px;font-size:13.5px;margin-bottom:8px}
+.btn.gh{background:none;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.warn{background:var(--warn)}.btn.bad{background:var(--bad)}.btn.ok{background:var(--ok)}
+.btn.dim{opacity:.45}
+.btn.ico{width:auto;padding:7px 12px;font-size:12.5px;border-radius:10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:8px 13px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+.chip.sm{padding:6px 11px;font-size:12px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:15px}
+textarea{min-height:70px;resize:vertical}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;border-radius:6px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:9px;background:var(--bd);color:var(--tx);font-weight:700}
+.badge.ok{background:rgba(22,163,74,.15);color:var(--ok)}
+.badge.warn{background:rgba(217,119,6,.15);color:var(--warn)}
+.badge.bad{background:rgba(220,38,38,.13);color:var(--bad)}
+.badge.pri{background:rgba(15,90,95,.12);color:var(--pri)}
+.item{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0}
+.item .tx{flex:1;min-width:0;font-size:14px;line-height:1.5}
+.item .meta{font-size:11.5px;color:var(--mut);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.three{display:flex;gap:5px;flex:none}
+.three button{width:34px;height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--mut);font-size:15px;font-weight:800;cursor:pointer}
+.three button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.three button.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.three button.na.on{background:var(--mut);border-color:var(--mut);color:#fff}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 -2px 14px rgba(15,90,95,.07)}
+.nav a{flex:1;text-decoration:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;padding:4px 0 2px;position:relative;border-radius:10px;font-weight:600}
+.nav a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav a.on{color:var(--pri);background:rgba(15,90,95,.07);font-weight:800}
+.nav .cnt{position:absolute;top:1px;inset-inline-start:calc(50% + 8px);background:var(--bad);color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:8px;display:grid;place-items:center;padding:0 3px;font-weight:800}
+.sheet{position:fixed;inset:0;background:rgba(8,32,36,.5);z-index:50;display:none;align-items:flex-end;backdrop-filter:blur(2px)}
+.sheet.on{display:flex}
+.shb{background:var(--card);width:100%;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sht{font-size:16px;font-weight:800;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:var(--bg);color:var(--mut);width:32px;height:32px;border-radius:10px;font-size:17px;cursor:pointer}
+.ft{text-align:center;color:var(--mut);font-size:11px;padding:6px 0 10px;line-height:1.7;opacity:.85}
+.ft b{font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;font-size:13.5px;line-height:1.8}
+.ring{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--pri);background:conic-gradient(var(--pri) var(--p),var(--bd) 0)}
+.ring i{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal}
+.dots{display:flex;gap:6px;justify-content:flex-end;direction:ltr}
+.dots button{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);cursor:pointer;font-size:11px;color:var(--mut);font-weight:700}
+.dots button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.spark{display:flex;align-items:flex-end;gap:6px;height:70px;margin:8px 0 2px}
+.spark div{flex:1;background:linear-gradient(180deg,var(--pri2),var(--pri));border-radius:5px 5px 0 0;position:relative;min-height:4px}
+.spark div span{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:9px;color:var(--mut)}
+.sev{border-inline-start:5px solid var(--mut)}
+.sev.low{border-inline-start-color:var(--ok)}.sev.mid{border-inline-start-color:var(--warn)}.sev.high{border-inline-start-color:var(--bad)}.sev.crit{border-inline-start-color:#7f1d1d}
+.steps{display:flex;gap:4px;margin-top:8px}
+.steps span{flex:1;height:5px;border-radius:3px;background:var(--bd)}
+.steps span.on{background:var(--pri)}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px dashed var(--bd)}
+.kv:first-child{border-top:0}
+.kv b{font-weight:800}
+.flt{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:736px;margin:auto;z-index:20;display:none}
+.flt.on{display:block}
+.flt .btn{box-shadow:0 6px 18px rgba(15,90,95,.3)}
+.sechd{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 14px;margin-bottom:10px;box-shadow:var(--sh)}
+.sechd .e{font-size:11px;letter-spacing:.8px;color:var(--pri);direction:ltr;text-align:right;font-weight:700}
+.sechd .a{font-size:15.5px;font-weight:800;margin-top:2px}
+.printonly{display:none}
+body.printing .printonly{display:block}
+body.printing main{display:none!important}
+body.printing .dt{display:none}
+@media print{
+ body{background:#fff;font-size:12px}
+ .hd,.nav,.dt,.flt,.sheet,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ .printonly{display:block}
+ .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="lg"><img src="data:image/png;base64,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" alt="شعار مستشفى العربي"></div>
+  <div>
+    <div class="ar">مستشفى العربي</div>
+    <div class="en">ELARABY HOSPITAL</div>
+    <div class="dp">وحدة المناظير · Unit Management</div>
+  </div>
+  <button class="gear" onclick="openSettings()" aria-label="إعدادات">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.6-1H2.8a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6V2.8a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.4 1.9V9a1.7 1.7 0 0 0 1.6 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg>
+  </button>
+</header>
+<div class="dt" id="today"></div>
+<main id="app"></main>
+<nav class="nav" id="nav"></nav>
+<div class="flt" id="flt"></div>
+<div class="sheet" id="sheet"><div class="shb" id="sheetBody"></div></div>
+<script>
+const KEY='ums_v1';
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DOMAINS=[
+ {k:'doc',ar:'التوثيق',en:'Documentation',items:['موافقة المريض موقعة قبل الإجراء','تقرير الإجراء مكتمل (النتيجة والتوصيات)','Time-out موثق قبل البدء','التحقق من هوية المريض موثق']},
+ {k:'inf',ar:'مكافحة العدوى',en:'Infection Control',items:['نظافة اليدين قبل وبعد كل حالة','سجل إعادة معالجة المناظير محدث','أدوات الحماية الشخصية متاحة ومستخدمة','فصل المخلفات حسب التصنيف']},
+ {k:'pat',ar:'سلامة المريض',en:'Patient Safety',items:['قائمة التحقق قبل الإجراء مكتملة','مراقبة العلامات الحيوية أثناء التهدئة','عربة الطوارئ مغلقة ومكتملة','إجراءات الوقاية من السقوط مطبقة']},
+ {k:'eqp',ar:'المعدات والأدوية',en:'Equipment & Medication',items:['فحص تشغيل الأجهزة قبل الاستخدام','أدوية الطوارئ صالحة وغير منتهية','قطع الغيار والمستلزمات متوفرة','توثيق الأعطال والإبلاغ عنها']},
+ {k:'mgt',ar:'إدارة الوحدة',en:'Unit Management',items:['تغطية الفريق والجدول محدث','تسليم الوردية موثق','مؤشرات الأداء الشهرية مراجعة','سجل الحوادث مراجع ولا يوجد بلاغ غير مسجل']}
+];
+const ITEMS=[];DOMAINS.forEach((d,di)=>d.items.forEach((t,ii)=>ITEMS.push({k:d.k+ii,di,ii,t,ar:d.ar})));
+const INC_TYPES=['سقوط مريض','خطأ دوائي','عطل جهاز','إصابة وخز إبرة','شكوى مريض','خطأ عينة أو تحضير','عدوى مرتبطة بالإجراء','تلف معدة أو نطاق','أخرى'];
+const SEVS=[{k:'low',ar:'منخفضة',c:'var(--ok)'},{k:'mid',ar:'متوسطة',c:'var(--warn)'},{k:'high',ar:'عالية',c:'var(--bad)'},{k:'crit',ar:'حرجة',c:'#7f1d1d'}];
+const ISTATUS=[{k:'open',ar:'مفتوح'},{k:'invest',ar:'تحت التحقيق'},{k:'action',ar:'إجراء تصحيحي'},{k:'closed',ar:'مغلق'}];
+const DIMS=[{k:'att',ar:'الالتزام والحضور'},{k:'qual',ar:'جودة العمل'},{k:'team',ar:'العمل الجماعي'},{k:'doc',ar:'التوثيق'},{k:'init',ar:'المبادرة والتحسين'}];
+const DEF={v:1,audits:[],actions:[],incidents:[],kpis:{},targets:{cases:300,compl:1,cancel:5},perf:[],extraStaff:[],seq:1};
+let S=load(),F={},DEMO=false;
+
+function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(!o)return JSON.parse(JSON.stringify(DEF));
+ return Object.assign(JSON.parse(JSON.stringify(DEF)),o);}
+function save(){try{localStorage.setItem(KEY+'_bak',localStorage.getItem(KEY)||'');localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ — مساحة المتصفح ممتلئة')}}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function ymd(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pd(s){const a=String(s||'').split('-').map(Number);return new Date(a[0],(a[1]||1)-1,a[2]||1)}
+function addDays(s,n){const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
+function ago(s){return Math.round((pd(ymd())-pd(s))/86400000)}
+function fdate(s){if(!s)return '—';const d=pd(s);return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()}
+function fshort(s){if(!s)return '—';const d=pd(s);return d.getDate()+' '+MONTHS[d.getMonth()]}
+function eom(){const d=new Date();return ymd(new Date(d.getFullYear(),d.getMonth()+1,0))}
+function mk(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function fm(k){const a=String(k).split('-');return MONTHS[+a[1]-1]+' '+a[0]}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function num(n){return (n==null||n==='')?'—':Number(n).toLocaleString('en-US')}
+function toast(t){const b=document.getElementById('flt');b.innerHTML='<div class="card" style="margin:0;text-align:center;font-weight:700">'+esc(t)+'</div>';b.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>b.classList.remove('on'),1800)}
+
+/* ---------- derived ---------- */
+function score(a){let ok=0,bad=0;ITEMS.forEach(i=>{const r=a.res&&a.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++});
+ return (ok+bad)?Math.round(ok*100/(ok+bad)):0}
+function badItems(a){return ITEMS.filter(i=>a.res&&a.res[i.k]==='bad')}
+function lastAudit(){return S.audits.slice().sort((x,y)=>y.date<x.date?-1:1)[0]||null}
+function openActions(){return S.actions.filter(a=>a.status!=='done')}
+function openIncidents(){return S.incidents.filter(i=>i.status!=='closed')}
+function kpiMonths(){return Object.keys(S.kpis).sort()}
+function lastKpi(){const m=kpiMonths();return m.length?S.kpis[m[m.length-1]]:null}
+function kpiRows(v){const t=S.targets;const rows=[];
+ const cases=+v.cases||0,compl=+v.compl||0,cancel=+v.cancel||0;
+ rows.push({k:'cases',ar:'إجمالي الحالات',val:cases,tar:t.cases,ok:cases>=t.cases,unit:'حالة',dir:'up',pct:t.cases?Math.min(100,Math.round(cases*100/t.cases)):0});
+ rows.push({k:'compl',ar:'معدل المضاعفات',val:cases?(compl*100/cases):0,tar:t.compl,ok:cases?((compl*100/cases)<=t.compl):true,unit:'%',dir:'down'});
+ rows.push({k:'cancel',ar:'معدل الإلغاء',val:cases?(cancel*100/cases):0,tar:t.cancel,ok:cases?((cancel*100/cases)<=t.cancel):true,unit:'%',dir:'down'});
+ return rows}
+function perfScore(p){const s=p.s||{};const v=DIMS.map(d=>+s[d.k]||0);const avg=v.reduce((a,b)=>a+b,0)/DIMS.length;return Math.round(avg*20)}
+function band(sc){return sc>=85?{ar:'ممتاز',c:'ok'}:sc>=70?{ar:'جيد',c:'pri'}:sc>=60?{ar:'يحتاج متابعة',c:'warn'}:{ar:'خطة تحسين',c:'bad'}}
+function staffNames(){const out=[];S.extraStaff.forEach(n=>out.push(n));
+ try{const raw=localStorage.getItem('endo_sys_v4')||localStorage.getItem('endo_sys_v3');
+  if(raw){const o=JSON.parse(raw);(o.staff||[]).forEach(s=>{if(s&&s.name&&!out.includes(s.name))out.push(s.name)})}}catch(e){}
+ S.perf.forEach(p=>{if(p.name&&!out.includes(p.name))out.push(p.name)});
+ return out}
+
+/* ---------- follow-up: one list of everything still open ---------- */
+function followItems(){
+ const out=[],t=ymd();
+ openActions().forEach(a=>out.push({id:a.id,kind:'act',src:a.src,title:a.title,owner:a.owner||'',due:a.due||'',raw:a,
+  sub:(a.src==='audit'?'إجراء تصحيحي · مراجعة':a.src==='inc'?'إجراء تصحيحي · حادثة':'خطة تحسين · أداء')}));
+ openIncidents().forEach(i=>{const due=addDays(i.date,14);
+  out.push({id:i.id,kind:'inc',src:'inc',title:'حادثة: '+i.type+(i.desc?' — '+i.desc:''),owner:i.owner||'',due,raw:i,
+   sub:'حادثة '+(SEVS.find(s=>s.k===i.sev)||{}).ar+' · مفتوحة '+(ago(i.date)||0)+' يوم'})});
+ const la=lastAudit();
+ const audDue=la?addDays(la.date,30):t;
+ out.push({id:'audit',kind:'audit',src:'audit',title:la?'جولة مراجعة نظم الإدارة':'أول جولة مراجعة',owner:'م. محمد طه',due:audDue,
+  raw:la,sub:la?'آخر جولة '+fdate(la.date)+' · '+score(la)+'%':'لم تُسجل أي جولة بعد'});
+ const lk=lastKpi();
+ if(lk){const bad=kpiRows(lk).filter(r=>!r.ok);
+  bad.forEach(r=>out.push({id:'kpi'+r.k,kind:'kpi',src:'kpi',title:r.ar+' تحت المستهدف ('+fm(lk.m)+')',owner:'م. محمد طه',due:eom(),
+   raw:r,sub:'الحالي '+r.val.toFixed(r.unit==='%'?1:0)+r.unit+' · '+(r.dir==='up'?'الهدف ':'الحد الأقصى ')+r.tar+r.unit}));
+ } else out.push({id:'kpi',kind:'kpi',src:'kpi',title:'تسجيل أرقام الشهر',owner:'م. محمد طه',due:addDays(t,0),raw:null,sub:'لا توجد أرقام مسجلة لهذا الشهر'});
+ const team=teamStats();
+ if(team.low.length)out.push({id:'perf',kind:'perf',src:'perf',title:'خطة تحسين لـ '+team.low.map(p=>p.name).join(' و '),owner:'م. محمد طه',due:addDays(t,7),raw:null,
+  sub:'تقييم أقل من 60% — يحتاج خطة ومتابعة'});
+ out.forEach(o=>{const d=o.due?ago(o.due)*-1:null;o.days=d});
+ return out}
+function buckets(){const it=followItems();const b={late:[],week:[],later:[],none:[]};
+ it.forEach(o=>{if(o.days==null)b.none.push(o);else if(o.days<0)b.late.push(o);else if(o.days<=7)b.week.push(o);else b.later.push(o)});
+ [b.late,b.week,b.later,b.none].forEach(a=>a.sort((x,y)=>(x.days==null?999:x.days)-(y.days==null?999:y.days)));
+ return b}
+function teamStats(){const by={};S.perf.forEach(p=>{const cur=by[p.name];if(!cur||(p.date||'')>(cur.date||''))by[p.name]=p});
+ const list=Object.values(by).map(p=>({name:p.name,sc:perfScore(p),date:p.date}));
+ return {list:list.sort((a,b)=>b.sc-a.sc),avg:list.length?Math.round(list.reduce((a,b)=>a+b.sc,0)/list.length):0,
+  low:list.filter(p=>p.sc<60)}}
+
+/* ---------- routing ---------- */
+const ROUTES=['home','audit','kpi','perf','inc','follow'];
+function go(h){location.hash='#/'+h}
+function cur(){const h=(location.hash||'#/home').replace(/^#\/?/,'').split('/');return {v:h[0]||'home',id:h[1]||''}}
+function render(){
+ const c=cur();
+ const views={home:viewHome,audit:viewAudit,kpi:viewKpi,perf:viewPerf,inc:viewInc,follow:viewFollow};
+ const f=views[c.v]||viewHome;
+ document.getElementById('app').innerHTML=f(c.id)+footer();
+ document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===c.v));
+ const n=document.getElementById('nav');
+ if(n){const b=buckets();n.innerHTML=navHTML(b)}
+ window.scrollTo(0,0);
+ if(c.v==='audit'&&c.id==='new')F.audit=F.audit||{date:ymd(),auditor:'م. محمد طه',res:{},note:''};
+}
+function navHTML(b){
+ const it=[['home','الرئيسية','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+ ['audit','المراجعة','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4'],
+ ['kpi','المؤشرات','M4 20V11M10 20V4M16 20v-6M22 20H2'],
+ ['perf','الأداء','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5'],
+ ['inc','الحوادث','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01'],
+ ['follow','المتابعة','M4 4h10l-1 3 1 3H4zM4 4v17M14.5 13.5h5M14.5 17.5h5']];
+ return it.map(([v,l,d])=>{const cnt=(v==='follow'&&b.late.length)?'<span class="cnt">'+b.late.length+'</span>':'';
+  return '<a href="#/'+v+'" data-v="'+v+'"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+l+cnt+'</a>'}).join('')}
+function footer(){return '<div class="ft">تصميم وتطوير <b>م. محمد طه</b><br>جميع الحقوق محفوظة © · وحدة المناظير</div>'}
+
+/* ================= HOME ================= */
+function viewHome(){
+ const b=buckets(),la=lastAudit(),lk=lastKpi(),team=teamStats();
+ const openAll=b.late.length+b.week.length+b.later.length+b.none.length;
+ const kbad=lk?kpiRows(lk).filter(r=>!r.ok).length:0;
+ const incs=openIncidents();
+ const oldest=incs.length?Math.max.apply(null,incs.map(i=>ago(i.date))):0;
+ return '<div class="tiles">'
+ +'<div class="tile '+(b.late.length?'bad':'ok')+'" onclick="go(\'follow\')"><div class="n">'+b.late.length+'</div><div class="l">متأخر</div></div>'
+ +'<div class="tile '+(openAll?'warn':'ok')+'" onclick="go(\'follow\')"><div class="n">'+openAll+'</div><div class="l">مفتوح للمتابعة</div></div>'
+ +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')"><div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div></div>'
+ +'</div>'
+ +'<div class="card"><div class="h2">نبض الوحدة <span class="e">UNIT PULSE</span></div>'
+ +'<div style="display:flex;align-items:center;gap:14px">'
+ +'<div class="ring" style="--p:'+(la?score(la):0)+'%"><i>'+(la?score(la):'—')+'</i></div>'
+ +'<div style="flex:1"><div style="font-weight:800;font-size:14px">'+(la?'نتيجة آخر مراجعة '+score(la)+'%':'لم تُسجل مراجعة بعد')+'</div>'
+ +'<div class="sub">'+(la?'تاريخ '+fdate(la.date)+' · '+(badItems(la).length?badItems(la).length+' ملاحظة':'بدون ملاحظات'):'ابدأ أول جولة من قسم المراجعة')+'</div></div></div>'
+ +'<div style="display:flex;gap:10px;margin-top:12px">'
+ +'<div style="flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:8px"><div style="font-weight:800;font-size:17px">'+(team.avg?team.avg+'%':'—')+'</div><div class="mut">متوسط تقييم الفريق</div></div>'
+ +'<div style="flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:8px"><div style="font-weight:800;font-size:17px">'+incs.length+'</div><div class="mut">حوادث مفتوحة</div></div>'
+ +'<div style="flex:1;text-align:center;background:var(--bg);border-radius:12px;padding:8px"><div style="font-weight:800;font-size:17px">'+(oldest||'—')+'</div><div class="mut">أقدم حادثة (يوم)</div></div>'
+ +'</div></div>'
+ +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div>'
+ +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+fdate(la.date)+' · '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
+ +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(fm(lk.m)+' · '+num(lk.cases)+' حالة · '+kbad+' تحت المستهدف'):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
+ +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'% · '+team.list.length+' زميل'):'قيّم الفريق من هنا','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
+ +sec('inc','b4','الإبلاغ عن الحوادث والتحقيق','Incident Reporting & Investigation',incs.length?(incs.length+' حادثة مفتوحة · أقدمها '+oldest+' يوم'):'لا توجد حوادث مفتوحة','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01')
+ +'</div>'
+ +'<div class="card" style="border-inline-start:5px solid var(--pri);cursor:pointer" onclick="go(\'follow\')">'
+ +'<div class="h2">نقطة المتابعة <span class="e">FOLLOW-UP</span></div>'
+ +'<div class="sub">كل حاجة لسه مفتوحة في النظام في قائمة واحدة: حوادث، إجراءات تصحيحية بمسؤول ومدة، مراجعات مستحقة، ومؤشرات تحت المستهدف.</div>'
+ +'<div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">'
+ +'<span class="badge bad">متأخر '+b.late.length+'</span><span class="badge warn">هذا الأسبوع '+b.week.length+'</span><span class="badge pri">لاحقاً '+b.later.length+'</span></div>'
+ +'<button class="btn sm" style="margin-top:12px" onclick="event.stopPropagation();go(\'follow\')">افتح المتابعة</button></div>'
+ +'<button class="btn gh sm" onclick="printReport()">تقرير للإدارة (طباعة / PDF)</button>'}
+function secHead(en,ar){return '<div class="sechd"><div class="e">'+en+'</div><div class="a">'+ar+'</div></div>'}
+function sec(r,cls,t1,t2,t3,path){
+ return '<div class="sec '+cls+'" onclick="go(\''+r+'\')"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></div>'
+ +'<div class="tx"><div class="t1">'+t1+'</div><div class="t2">'+t2+'</div><div class="t3">'+t3+'</div></div>'
+ +'<div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>'}
+
+/* ================= 1) AUDIT ================= */
+function viewAudit(id){
+ const H=secHead('Auditing Management Systems','مراجعة نظم الإدارة');
+ if(id==='new')return H+viewAuditNew();
+ if(id)return H+viewAuditDetail(id);
+ const list=S.audits.slice().sort((a,b)=>b.date<a.date?-1:1);
+ const la=list[0];
+ let h=H+'<button class="btn" style="margin-bottom:12px" onclick="go(\'audit/new\')">+ جولة مراجعة جديدة</button>';
+ if(!list.length)return h+'<div class="card"><div class="empty">لسه مفيش جولات مراجعة.<br>ابدأ جولة: ٢٠ بند على ٥ محاور، بضغطة واحدة لكل بند.</div></div>';
+ h+='<div class="card"><div class="h2">آخر جولة <span class="e">LAST ROUND</span></div><div style="display:flex;gap:14px;align-items:center">'
+ +'<div class="ring" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div><div style="flex:1">'
+ +'<div style="font-weight:800">'+fdate(la.date)+'</div><div class="mut">'+esc(la.auditor||'')+' · '+(badItems(la).length+' ملاحظة')+'</div></div></div>'
+ +domainBars(la)+'</div>';
+ h+='<div class="card"><div class="h2">سجل الجولات <span class="e">HISTORY</span></div>';
+ h+=list.map(a=>{const sc=score(a);const bd=band(sc);
+  return '<div class="item" onclick="go(\'audit/'+a.id+'\')" style="cursor:pointer"><div class="tx"><b>'+fdate(a.date)+'</b>'
+  +'<div class="meta"><span class="badge '+bd.c+'">'+sc+'%</span><span>'+badItems(a).length+' ملاحظة</span></div></div>'
+  +'<div class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>'}).join('')
+ +'</div>';
+ return h}
+function domainBars(a){
+ return DOMAINS.map(d=>{const its=ITEMS.filter(i=>i.di===DOMAINS.indexOf(d));
+  let ok=0,bad=0;its.forEach(i=>{const r=a.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++});
+  const p=(ok+bad)?Math.round(ok*100/(ok+bad)):0;const c=p>=85?'var(--ok)':p>=70?'var(--warn)':'var(--bad)';
+  return '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+d.ar+'</span><b style="color:'+c+'">'+p+'%</b></div><div class="bar"><i style="width:'+p+'%;background:'+c+'"></i></div></div>'}).join('')}
+function viewAuditNew(){
+ if(!F.audit)F.audit={date:ymd(),auditor:'م. محمد طه',res:{},note:''};
+ const A=F.audit;
+ let h='<div class="card"><div class="h2">جولة مراجعة جديدة <span class="e">NEW AUDIT</span></div>'
+ +'<div class="row"><div><label class="f">التاريخ</label><input type="date" value="'+A.date+'" onchange="F.audit.date=this.value"></div>'
+ +'<div><label class="f">المراجع</label><input value="'+esc(A.auditor)+'" oninput="F.audit.auditor=this.value"></div></div></div>';
+ DOMAINS.forEach((d,di)=>{
+  const its=ITEMS.filter(i=>i.di===di);
+  h+='<div class="card"><div class="h2" style="justify-content:space-between">'+d.ar+' <button class="btn ico gh" onclick="allOk('+di+')">الكل سليم</button></div>';
+  its.forEach(i=>{const r=A.res[i.k]||'';
+   h+='<div class="item"><div class="tx">'+esc(i.t)+'</div><div class="three">'
+   +'<button id="b_'+i.k+'_ok" class="ok'+(r==='ok'?' on':'')+'" onclick="tap(\''+i.k+'\',\'ok\')">✓</button>'
+   +'<button id="b_'+i.k+'_bad" class="bad'+(r==='bad'?' on':'')+'" onclick="tap(\''+i.k+'\',\'bad\')">×</button>'
+   +'<button id="b_'+i.k+'_na" class="na'+(r==='na'?' on':'')+'" onclick="tap(\''+i.k+'\',\'na\')">—</button>'
+   +'</div></div>'});
+  h+='</div>'});
+ h+='<div class="card"><label class="f">ملاحظة عامة (اختياري)</label><textarea oninput="F.audit.note=this.value">'+esc(A.note||'')+'</textarea></div>';
+ return h+'<div style="height:52px"></div>'}
+function tap(k,r){const A=F.audit;A.res[k]=(A.res[k]===r)?'':r;
+ ['ok','bad','na'].forEach(t=>{const el=document.getElementById('b_'+k+'_'+t);if(el)el.classList.toggle('on',A.res[k]===t)});
+ auditBar()}
+function allOk(di){ITEMS.filter(i=>i.di===di).forEach(i=>{F.audit.res[i.k]='ok';
+ ['ok','bad','na'].forEach(t=>{const el=document.getElementById('b_'+i.k+'_'+t);if(el)el.classList.toggle('on',t==='ok')})});auditBar()}
+function auditBar(){const A=F.audit;let ok=0,bad=0,na=0;
+ ITEMS.forEach(i=>{const r=A.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++;else if(r==='na')na++});
+ const sc=(ok+bad)?Math.round(ok*100/(ok+bad)):0;const done=ok+bad+na;
+ const f=document.getElementById('flt');
+ f.innerHTML='<button class="btn" onclick="saveAudit()">حفظ الجولة · '+sc+'% · '+done+'/'+ITEMS.length+'</button>';
+ f.classList.add('on')}
+function saveAudit(){const A=F.audit;let ok=0,bad=0;
+ ITEMS.forEach(i=>{const r=A.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++});
+ if(!ok&&!bad){toast('حدد نتيجة بند واحد على الأقل');return}
+ const a={id:uid('au'),date:A.date||ymd(),auditor:A.auditor||'م. محمد طه',res:Object.assign({},A.res),note:A.note||''};
+ S.audits.push(a);
+ const findings=badItems(a);
+ findings.forEach(f=>S.actions.push({id:uid('ac'),title:f.t,owner:'م. محمد طه',due:addDays(ymd(),7),src:'audit',ref:a.id,status:'open'}));
+ save();F.audit=null;document.getElementById('flt').classList.remove('on');
+ openSheet('تم حفظ الجولة',(findings.length
+  ?'<div class="card" style="background:var(--bg);box-shadow:none"><div style="font-size:26px;font-weight:800;color:var(--pri);text-align:center">'+score(a)+'%</div><div class="mut" style="text-align:center">نتيجة الجولة</div></div>'
+   +'<p class="sub">'+findings.length+' ملاحظة اتحولت لإجراءات تصحيحية في المتابعة، مدة أسبوع والمفروض تظبط المسؤول.</p>'
+  :'<p class="sub">مفيش ملاحظات في الجولة دي. نتيجة '+score(a)+'%.</p>')
+  +'<button class="btn" onclick="closeSheet();go(\'follow\')">افتح المتابعة</button><button class="btn gh sm" style="margin-top:8px" onclick="closeSheet();go(\'audit\')">رجوع للمراجعة</button>');
+ go('audit')}
+function viewAuditDetail(id){
+ const a=S.audits.find(x=>x.id===id);if(!a)return '<div class="card"><div class="empty">الجولة غير موجودة</div></div>';
+ let h='<div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="ring" style="--p:'+score(a)+'%"><i>'+score(a)+'</i></div>'
+ +'<div style="flex:1"><div style="font-weight:800">جولة '+fdate(a.date)+'</div><div class="mut">'+esc(a.auditor||'')+' · '+badItems(a).length+' ملاحظة</div></div></div>'
+ +domainBars(a)+(a.note?'<div class="sub" style="margin-top:10px">📝 '+esc(a.note)+'</div>':'')+'</div>';
+ DOMAINS.forEach((d,di)=>{const its=ITEMS.filter(i=>i.di===di);
+  h+='<div class="card"><div class="h2">'+d.ar+'</div>'+its.map(i=>{const r=a.res[i.k]||'na';
+   const ic=r==='ok'?'<span style="color:var(--ok);font-weight:800">✓</span>':r==='bad'?'<span style="color:var(--bad);font-weight:800">×</span>':'<span class="mut">—</span>';
+   return '<div class="item"><div class="tx">'+esc(i.t)+'</div>'+ic+'</div>'}).join('')+'</div>'});
+ const acts=S.actions.filter(x=>x.src==='audit'&&x.ref===a.id);
+ if(acts.length)h+='<div class="card"><div class="h2">إجراءات تصحيحية</div>'+acts.map(x=>
+  '<div class="item"><div class="tx">'+esc(x.title)+'<div class="meta">'+esc(x.owner||'')+' · '+(x.due?fshort(x.due):'')+'</div></div>'
+  +'<span class="badge '+(x.status==='done'?'ok':'bad')+'">'+(x.status==='done'?'تم':'مفتوح')+'</span></div>').join('')+'</div>';
+ h+='<button class="btn gh sm" onclick="delAudit(\''+a.id+'\')">حذف الجولة</button><button class="btn gh sm" onclick="go(\'audit\')">رجوع</button>';
+ return h}
+function delAudit(id){confirmBox('حذف الجولة؟ الإجراءات المرتبطة بها هتفضل في المتابعة.',()=>{S.audits=S.audits.filter(a=>a.id!==id);save();go('audit');render()})}
+
+/* ================= 2) KPI ================= */
+function viewKpi(){
+ const H=secHead('Key Performance Indicators (KPIs)','مؤشرات الأداء');
+ const months=[];const d=new Date();
+ for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(mk(x))}
+ const sel=F.kpiM||mk();
+ const v=S.kpis[sel]||{m:sel};
+ F.kpiVals=Object.assign({},v);
+ let h=H+'<div class="card"><div class="h2">الشهر <span class="e">MONTH</span></div><div class="chips">'
+ +months.map(m=>'<button class="chip sm'+(m===sel?' on':'')+'" onclick="setMonth(\''+m+'\')">'+fm(m)+'</button>').join('')+'</div></div>';
+ h+='<div class="card"><div class="h2">أرقام الشهر <span class="e">MONTHLY FIGURES</span></div>'
+ +'<div class="row"><div><label class="f">إجمالي الحالات</label><input type="number" inputmode="numeric" id="i_cases" value="'+(v.cases||'')+'" oninput="kpiSet(\'cases\',this.value)"></div>'
+ +'<div><label class="f">مضاعفات</label><input type="number" inputmode="numeric" id="i_compl" value="'+(v.compl||'')+'" oninput="kpiSet(\'compl\',this.value)"></div></div>'
+ +'<div class="row"><div><label class="f">مناظير علوية</label><input type="number" inputmode="numeric" value="'+(v.upper||'')+'" oninput="kpiSet(\'upper\',this.value)"></div>'
+ +'<div><label class="f">قولون</label><input type="number" inputmode="numeric" value="'+(v.colon||'')+'" oninput="kpiSet(\'colon\',this.value)"></div></div>'
+ +'<div class="row"><div><label class="f">ERCP</label><input type="number" inputmode="numeric" value="'+(v.ercp||'')+'" oninput="kpiSet(\'ercp\',this.value)"></div>'
+ +'<div><label class="f">حالات ملغية</label><input type="number" inputmode="numeric" value="'+(v.cancel||'')+'" oninput="kpiSet(\'cancel\',this.value)"></div></div>'
+ +'<button class="btn" style="margin-top:14px" onclick="saveKpi()">حفظ أرقام '+fm(sel)+'</button>'
+ +'<div class="mut" style="text-align:center;margin-top:8px">أرقام الوحدة فقط — بدون أي بيانات مرضى</div></div>';
+ h+='<div id="kpibox">'+kpiBox()+'</div>';
+ h+=trendCard();
+ h+='<button class="btn gh sm" onclick="targetsSheet()">تعديل المستهدفات</button>';
+ return h}
+function kpiBox(){
+ const v=F.kpiVals||{};const rows=kpiRows(v);
+ let h='<div class="card"><div class="h2">مؤشرات '+fm(F.kpiM||mk())+' <span class="e">VS TARGET</span></div>';
+ if(!v.cases)h+='<div class="empty">سجّل أرقام الشهر فوق وهتظهر المؤشرات هنا.</div>';
+ rows.forEach(r=>{const c=r.ok?'var(--ok)':'var(--bad)';
+  h+='<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline">'
+  +'<span style="font-size:13.5px;font-weight:600">'+r.ar+'</span>'
+  +'<b style="font-size:15px;color:'+c+'">'+(r.unit==='%'?r.val.toFixed(1):num(r.val))+(r.unit==='%'?'%':'')+'</b></div>';
+  if(r.dir==='up')h+='<div class="bar"><i style="width:'+(v.cases?r.pct:0)+'%;background:'+c+'"></i></div>';
+  h+='<div class="mut">'+(r.dir==='up'?'الهدف ':'الحد الأقصى ')+r.tar+(r.unit==='%'?'%':' حالة')+(r.ok?' · ✓ مطابق':' · × يحتاج تصحيح')+'</div></div>'});
+ h+='</div>';return h}
+function trendCard(){
+ const months=[];const d=new Date();
+ for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(mk(x))}
+ const vals=months.map(m=>({m,v:S.kpis[m]?(+S.kpis[m].cases||0):null}));
+ const max=Math.max.apply(null,vals.map(x=>x.v||0).concat([1]));
+ let h='<div class="card"><div class="h2">إجمالي الحالات — ٦ شهور <span class="e">6 MONTH TREND</span></div><div class="spark">';
+ vals.forEach(x=>{h+='<div style="height:'+(x.v?(x.v*100/max):2)+'%;'+(x.v?'':'background:var(--bd)')+'"><span>'+MONTHS[+x.m.split('-')[1]-1].slice(0,3)+'</span></div>'});
+ h+='</div><div style="height:18px"></div><div class="sub">'+vals.filter(x=>x.v!=null).map(x=>fm(x.m)+': '+num(x.v)).join(' · ')+'</div></div>';
+ return h}
+function setMonth(m){F.kpiM=m;F.kpiVals=Object.assign({m:m},S.kpis[m]||{});render()}
+function kpiSet(k,v){F.kpiVals[k]=v===''?'':+v;document.getElementById('kpibox').innerHTML=kpiBox()}
+function saveKpi(){const m=F.kpiM||mk();const v=Object.assign({m:m},F.kpiVals);v.m=m;
+ if(!(+v.cases>0)){toast('اكتب إجمالي الحالات الأول');return}
+ S.kpis[m]=v;save();toast('تم حفظ أرقام '+fm(m));render()}
+function targetsSheet(){
+ openSheet('المستهدفات الشهرية','<label class="f">إجمالي الحالات (شهرياً)</label><input type="number" id="t_cases" value="'+S.targets.cases+'">'
+ +'<label class="f">أقصى معدل مضاعفات %</label><input type="number" step="0.1" id="t_compl" value="'+S.targets.compl+'">'
+ +'<label class="f">أقصى معدل إلغاء %</label><input type="number" step="0.1" id="t_cancel" value="'+S.targets.cancel+'">'
+ +'<button class="btn" style="margin-top:14px" onclick="saveTargets()">حفظ المستهدفات</button>')}
+function saveTargets(){S.targets={cases:+document.getElementById('t_cases').value||300,compl:+document.getElementById('t_compl').value||1,cancel:+document.getElementById('t_cancel').value||5};
+ save();closeSheet();render();toast('تم تحديث المستهدفات')}
+
+/* ================= 3) PERFORMANCE ================= */
+function quarter(){const d=new Date();return d.getFullYear()+'-Q'+(Math.floor(d.getMonth()/3)+1)}
+function viewPerf(id){
+ const H=secHead('Performance Management','إدارة الأداء');
+ if(id)return H+viewPerfEval(decodeURIComponent(id));
+ const team=teamStats(),names=staffNames();
+ let h=H+'<div class="card"><div class="h2">فريق الوحدة <span class="e">TEAM PERFORMANCE</span></div>';
+ if(!team.list.length)h+='<div class="empty">لسه مفيش تقييمات.<br>اضغط «تقييم جديد» واختار الزميل — ٥ معايير بضغطة.</div>';
+ else{
+  h+='<div style="display:flex;gap:12px;align-items:center"><div class="ring" style="--p:'+team.avg+'%"><i>'+team.avg+'</i></div>'
+  +'<div style="flex:1"><div style="font-weight:800">متوسط الفريق '+team.avg+'%</div><div class="mut">'+team.list.length+' زميل مقيّم · '+team.low.length+' يحتاج خطة تحسين</div></div></div>';
+  h+='<div style="margin-top:10px">'+team.list.map(p=>{const b=band(p.sc);
+   return '<div class="item" onclick="go(\'perf/'+encodeURIComponent(p.name)+'\')" style="cursor:pointer"><div class="tx"><b>'+esc(p.name)+'</b>'
+   +'<div class="meta"><span class="badge '+b.c+'">'+p.sc+'% · '+b.ar+'</span><span>'+fshort(p.date)+'</span></div></div>'
+   +'<div class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>'}).join('')+'</div>'}
+ h+='</div><button class="btn" onclick="pickStaff()">+ تقييم جديد</button>';
+ const low=team.low;
+ if(low.length)h+='<div class="card" style="border-inline-start:5px solid var(--bad)"><div class="h2">يحتاج خطة تحسين</div>'
+  +low.map(p=>'<div class="item"><div class="tx">'+esc(p.name)+'<div class="meta">'+p.sc+'% — أقل من 60%</div></div><span class="badge bad">متابعة</span></div>').join('')
+  +'<div class="sub" style="margin-top:8px">الخطة بتظهر أوتوماتيك في نقطة المتابعة.</div></div>';
+ return h}
+function pickStaff(){
+ const names=staffNames();
+ openSheet('اختار الزميل','<div class="chips">'+names.map(n=>'<button class="chip" onclick="closeSheet();go(\'perf/'+encodeURIComponent(n)+'\')">'+esc(n)+'</button>').join('')
+ +'</div><label class="f">أو اكتب اسم جديد</label><div class="row"><input id="news" placeholder="اسم الزميل"><button class="btn ico" style="width:auto" onclick="addStaffName()">إضافة</button></div>'
+ +'<div class="mut" style="margin-top:10px">الأسماء بتتقرأ من Staff Profile لو موجود على نفس المتصفح، وأي اسم تضيفه هنا يفضل في التقييم فقط.</div>')}
+function addStaffName(){const v=(document.getElementById('news').value||'').trim();if(!v)return;
+ if(!S.extraStaff.includes(v))S.extraStaff.push(v);save();closeSheet();go('perf/'+encodeURIComponent(v))}
+function viewPerfEval(name){
+ if(!F.ev||F.ev.name!==name)F.ev={name:name,period:quarter(),s:{},note:''};
+ const E=F.ev;
+ const hist=S.perf.filter(p=>p.name===name).sort((a,b)=>(b.date||'')>(a.date||'')?1:-1);
+ const sc=perfScore({s:E.s});
+ let h='<div class="card"><div class="h2">'+esc(name)+' <span class="e">EVALUATION</span></div>'
+ +'<div class="row"><div><label class="f">الفترة</label><input value="'+esc(E.period)+'" oninput="F.ev.period=this.value"></div>'
+ +'<div><label class="f">النتيجة الحالية</label><div style="font-size:24px;font-weight:800;color:var(--pri)" id="evsc">'+sc+'%</div></div></div></div>';
+ h+='<div class="card"><div class="h2">المعايير <span class="e">CRITERIA</span></div>';
+ DIMS.forEach(d=>{const cur=+E.s[d.k]||0;
+  h+='<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13.5px">'+d.ar+'</span>'
+  +'<div class="dots">'+[1,2,3,4,5].map(n=>'<button class="'+(cur===n?'on':'')+'" onclick="evSet(\''+d.k+'\','+n+')">'+n+'</button>').join('')+'</div></div></div>'});
+ h+='</div><div class="card"><label class="f">ملاحظة (اختياري)</label><textarea oninput="F.ev.note=this.value">'+esc(E.note)+'</textarea>'
+ +'<button class="btn" style="margin-top:12px" onclick="saveEval()">حفظ التقييم</button></div>';
+ if(hist.length)h+='<div class="card"><div class="h2">سجل التقييمات</div>'+hist.map(p=>{const b=band(perfScore(p));
+  return '<div class="item"><div class="tx"><b>'+esc(p.period||'')+'</b><div class="meta">'+fdate(p.date)+(p.note?' · '+esc(p.note):'')+'</div></div>'
+  +'<span class="badge '+b.c+'">'+perfScore(p)+'%</span></div>'}).join('')+'</div>';
+ h+='<button class="btn gh sm" onclick="go(\'perf\')">رجوع للفريق</button>';
+ return h}
+function evSet(k,n){F.ev.s[k]=n;render()}
+function saveEval(){const E=F.ev;const missing=DIMS.filter(d=>!E.s[d.k]);
+ if(missing.length){toast('قيّم كل المعايير الخمسة');return}
+ S.perf.push({id:uid('pf'),name:E.name,period:E.period||quarter(),s:Object.assign({},E.s),note:E.note||'',date:ymd()});
+ save();F.ev=null;toast('تم حفظ تقييم '+E.name);go('perf')}
+
+/* ================= 4) INCIDENTS ================= */
+function incNo(){const y=new Date().getFullYear();S.seq=(S.seq||1);return y+'-'+String(S.seq).padStart(2,'0')}
+function viewInc(id){
+ const H=secHead('Incident Reporting & Investigation','الإبلاغ عن الحوادث والتحقيق');
+ if(id==='new')return H+viewIncNew();
+ if(id)return H+viewIncDetail(id);
+ const list=S.incidents.slice().sort((a,b)=>(b.date||'')>(a.date||'')?1:-1);
+ const open=list.filter(i=>i.status!=='closed');
+ let h=H+'<div class="tiles"><div class="tile '+(open.length?'warn':'ok')+'"><div class="n">'+open.length+'</div><div class="l">مفتوحة</div></div>'
+ +'<div class="tile"><div class="n">'+list.filter(i=>i.status==='closed').length+'</div><div class="l">مغلقة</div></div>'
+ +'<div class="tile"><div class="n">'+list.length+'</div><div class="l">إجمالي البلاغات</div></div></div>';
+ h+='<button class="btn" style="margin-bottom:12px" onclick="go(\'inc/new\')">+ بلاغ حادثة جديد</button>';
+ if(!list.length)return h+'<div class="card"><div class="empty">لا توجد بلاغات.<br>سجّل الحادثة في ثوانٍ: النوع، الخطورة، والوصف — والتحقيق يكمّل بعدها.</div></div>';
+ h+='<div class="card"><div class="h2">البلاغات <span class="e">INCIDENT LOG</span></div>'+list.map(i=>{
+  const sv=SEVS.find(s=>s.k===i.sev)||SEVS[0];const st=ISTATUS.find(s=>s.k===i.status)||ISTATUS[0];
+  const dd=ago(i.date)||0;const late=i.status!=='closed'&&dd>14;
+  return '<div class="item sev '+sv.k+'" style="cursor:pointer;padding-inline-start:10px" onclick="go(\'inc/'+i.id+'\')"><div class="tx">'
+  +'<b>'+esc(i.type)+'</b> <span class="mut" dir="ltr">#'+esc(i.no||'')+'</span>'
+  +'<div class="meta"><span class="badge '+(i.status==='closed'?'ok':late?'bad':'warn')+'">'+st.ar+'</span>'
+  +'<span class="badge">'+sv.ar+'</span><span>'+fshort(i.date)+' · '+dd+' يوم</span></div>'
+  +(i.desc?'<div class="mut" style="margin-top:4px">'+esc(i.desc)+'</div>':'')+'</div></div>'}).join('')+'</div>';
+ return h}
+function viewIncNew(){
+ F.inc=F.inc||{date:ymd(),type:'',sev:'mid',desc:'',imm:'',owner:'',reporter:''};
+ const I=F.inc;
+ let h='<div class="card"><div class="h2">بلاغ حادثة جديد <span class="e">NEW INCIDENT</span></div>'
+ +'<label class="f">نوع الحادثة</label><div class="chips">'+INC_TYPES.map(t=>'<button class="chip sm'+(I.type===t?' on':'')+'" onclick="F.inc.type=\''+t+'\';render()">'+t+'</button>').join('')+'</div>'
+ +'<label class="f">الخطورة</label><div class="chips">'+SEVS.map(s=>'<button class="chip sm'+(I.sev===s.k?' on':'')+'" onclick="F.inc.sev=\''+s.k+'\';render()">'+s.ar+'</button>').join('')+'</div>'
+ +'<div class="row"><div><label class="f">التاريخ</label><input type="date" value="'+I.date+'" onchange="F.inc.date=this.value"></div>'
+ +'<div><label class="f">المسؤول عن التحقيق</label><input value="'+esc(I.owner)+'" placeholder="م. محمد طه" oninput="F.inc.owner=this.value"></div></div>'
+ +'<label class="f">وصف مختصر (بدون أسماء مرضى)</label><textarea oninput="F.inc.desc=this.value" placeholder="إيه اللي حصل وامتى وفي أي غرفة">'+esc(I.desc)+'</textarea>'
+ +'<label class="f">الإجراء الفوري اللي اتاخد</label><textarea oninput="F.inc.imm=this.value" placeholder="مثال: تم إبلاغ الطبيب المعالج ومراجعة المريض">'+esc(I.imm)+'</textarea>'
+ +'<button class="btn" style="margin-top:14px" onclick="saveInc()">حفظ البلاغ</button></div>';
+ return h}
+function saveInc(){const I=F.inc;
+ if(!I.type){toast('اختار نوع الحادثة');return}
+ const inc={id:uid('in'),no:incNo(),date:I.date||ymd(),type:I.type,sev:I.sev,desc:I.desc||'',imm:I.imm||'',
+  owner:I.owner||'م. محمد طه',status:'open',cause:'',actions:[],closedAt:''};
+ S.seq=(S.seq||1)+1;S.incidents.push(inc);save();F.inc=null;
+ openSheet('تم حفظ البلاغ','<p class="sub">رقم البلاغ #'+inc.no+'. التحقيق والسبب الجذري والإجراءات من صفحة الحادثة، وكل حاجة لسه مفتوحة بتظهر في المتابعة.</p>'
+ +'<button class="btn" onclick="closeSheet();go(\'inc/'+inc.id+'\')">افتح الحادثة</button>');
+ go('inc/'+inc.id)}
+function viewIncDetail(id){
+ const i=S.incidents.find(x=>x.id===id);if(!i)return '<div class="card"><div class="empty">الحادثة غير موجودة</div></div>';
+ const sv=SEVS.find(s=>s.k===i.sev)||SEVS[0];const dd=ago(i.date)||0;
+ const idx=ISTATUS.findIndex(s=>s.k===i.status);
+ let h='<div class="card sev '+sv.k+'" style="padding-inline-start:12px"><div class="h2" style="justify-content:space-between">'+esc(i.type)+' <span class="mut" dir="ltr">#'+esc(i.no||'')+'</span></div>'
+ +'<div class="steps">'+ISTATUS.map((s,k)=>'<span class="'+(k<=idx?'on':'')+'"></span>').join('')+'</div>'
+ +'<div class="meta" style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap"><span class="badge">'+sv.ar+'</span>'
+ +'<span class="badge">'+fdate(i.date)+'</span><span class="badge '+(i.status==='closed'?'ok':dd>14?'bad':'warn')+'">'+(i.status==='closed'?'مغلقة بعد '+ago(i.closedAt||i.date)+' يوم':'مفتوحة '+dd+' يوم')+'</span></div>'
+ +(i.desc?'<div class="sub" style="margin-top:10px">'+esc(i.desc)+'</div>':'')
+ +(i.imm?'<div class="sub" style="margin-top:6px">⚡ إجراء فوري: '+esc(i.imm)+'</div>':'')+'</div>';
+ h+='<div class="card"><div class="h2">حالة التحقيق</div><div class="chips">'+ISTATUS.map(s=>
+  '<button class="chip sm'+(i.status===s.k?' on':'')+'" onclick="setIncStatus(\''+i.id+'\',\''+s.k+'\')">'+s.ar+'</button>').join('')+'</div>'
+ +'<label class="f">السبب الجذري</label><textarea onchange="F.cause=this.value" placeholder="ليه حصلت؟ (السبب الجذري)">'+esc(i.cause||'')+'</textarea>'
+ +'<button class="btn gh sm" style="margin-top:8px" onclick="saveCause(\''+i.id+'\')">حفظ السبب الجذري</button></div>';
+ const acts=S.actions.filter(a=>a.src==='inc'&&a.ref===i.id);
+ h+='<div class="card"><div class="h2">الإجراءات التصحيحية</div>'
+ +(acts.length?acts.map(a=>'<div class="item"><div class="tx">'+esc(a.title)+'<div class="meta">'+esc(a.owner||'')+' · '+(a.due?fshort(a.due):'')+'</div></div>'
+  +'<button class="btn ico '+(a.status==='done'?'ok':'gh')+'" onclick="doneAction(\''+a.id+'\')">'+(a.status==='done'?'✓ تم':'تم')+'</button></div>').join('')
+  :'<div class="mut">لا توجد إجراءات بعد.</div>')
+ +'<label class="f">إجراء جديد</label><input id="act_t" placeholder="الإجراء المطلوب">'
+ +'<div class="row" style="margin-top:6px"><input id="act_o" placeholder="المسؤول" value="'+esc(i.owner||'')+'"><input type="date" id="act_d" value="'+addDays(ymd(),7)+'"></div>'
+ +'<button class="btn gh sm" style="margin-top:8px" onclick="addIncAction(\''+i.id+'\')">+ إضافة إجراء</button></div>';
+ h+='<div class="row"><button class="btn ok" onclick="closeInc(\''+i.id+'\')">'+(i.status==='closed'?'إعادة فتح':'إغلاق الحادثة')+'</button>'
+ +'<button class="btn gh" onclick="go(\'inc\')">رجوع</button></div>'
+ +'<button class="btn gh sm" style="margin-top:10px" onclick="delInc(\''+i.id+'\')">حذف البلاغ</button>';
+ return h}
+function setIncStatus(id,k){const i=S.incidents.find(x=>x.id===id);if(!i)return;i.status=k;if(k==='closed')i.closedAt=ymd();save();render()}
+function saveCause(id){const i=S.incidents.find(x=>x.id===id);if(!i)return;if(F.cause!=null)i.cause=F.cause;save();toast('تم حفظ السبب الجذري')}
+function addIncAction(id){const t=(document.getElementById('act_t').value||'').trim();if(!t){toast('اكتب الإجراء');return}
+ S.actions.push({id:uid('ac'),title:t,owner:(document.getElementById('act_o').value||'م. محمد طه'),due:document.getElementById('act_d').value||addDays(ymd(),7),src:'inc',ref:id,status:'open'});
+ save();render();toast('تم إضافة الإجراء')}
+function closeInc(id){const i=S.incidents.find(x=>x.id===id);if(!i)return;
+ if(i.status==='closed'){i.status='invest';i.closedAt='';save();render();return}
+ const openA=S.actions.filter(a=>a.src==='inc'&&a.ref===id&&a.status!=='done');
+ if(openA.length&&!confirm('فيه '+openA.length+' إجراء لسه مفتوح. تقفل الحادثة برضه؟'))return;
+ i.status='closed';i.closedAt=ymd();save();render();toast('تم إغلاق الحادثة')}
+function delInc(id){confirmBox('حذف البلاغ؟ مش هيظهر في المتابعة.',()=>{S.incidents=S.incidents.filter(i=>i.id!==id);S.actions=S.actions.filter(a=>!(a.src==='inc'&&a.ref===id));save();go('inc');render()})}
+function doneAction(id){const a=S.actions.find(x=>x.id===id);if(!a)return;
+ if(a.status==='done'){a.status='open';a.doneAt=''}else{a.status='done';a.doneAt=ymd()}
+ save();render();toast(a.status==='done'?'تم إنجاز الإجراء':'تم إرجاع الإجراء للمفتوح')}
+
+/* ================= 5) FOLLOW-UP ================= */
+function followRow(o){
+ const srcBadge={act:'<span class="badge pri">إجراء</span>',inc:'<span class="badge bad">حادثة</span>',audit:'<span class="badge pri">مراجعة</span>',kpi:'<span class="badge warn">مؤشر</span>',perf:'<span class="badge warn">أداء</span>'}[o.kind]||'';
+ const dueTxt=o.days==null?'بدون تاريخ':o.days<0?'متأخر '+Math.abs(o.days)+' يوم':o.days===0?'مستحق النهاردة':'باقي '+o.days+' يوم';
+ const dueC=o.days==null?'mut':o.days<0?'bad':o.days<=7?'warn':'ok';
+ let btn='';
+ if(o.kind==='act')btn='<button class="btn ico gh" onclick="doneAction(\''+o.id+'\')">تم</button>';
+ else if(o.kind==='inc')btn='<button class="btn ico gh" onclick="go(\'inc/'+o.id+'\')">افتح</button>';
+ else if(o.kind==='audit')btn='<button class="btn ico gh" onclick="go(\'audit/new\')">ابدأ</button>';
+ else if(o.kind==='kpi')btn='<button class="btn ico gh" onclick="go(\'kpi\')">افتح</button>';
+ else if(o.kind==='perf')btn='<button class="btn ico gh" onclick="go(\'perf\')">افتح</button>';
+ return '<div class="item"><div class="tx"><b style="font-size:13.5px">'+esc(o.title)+'</b>'
+ +'<div class="meta">'+srcBadge+(o.owner?'<span>👤 '+esc(o.owner)+'</span>':'')+'<span style="color:var(--'+dueC+')">'+dueTxt+'</span>'
+ +(o.due?'<span>'+fshort(o.due)+'</span>':'')+'</div>'
+ +(o.sub?'<div class="mut" style="margin-top:2px">'+esc(o.sub)+'</div>':'')+'</div>'+btn+'</div>'}
+function viewFollow(){
+ const b=buckets();
+ const total=b.late.length+b.week.length+b.later.length+b.none.length;
+ let h=secHead('Follow-Up','نقطة المتابعة')+'<div class="tiles"><div class="tile '+(b.late.length?'bad':'ok')+'"><div class="n">'+b.late.length+'</div><div class="l">متأخر</div></div>'
+ +'<div class="tile '+(b.week.length?'warn':'ok')+'"><div class="n">'+b.week.length+'</div><div class="l">هذا الأسبوع</div></div>'
+ +'<div class="tile"><div class="n">'+total+'</div><div class="l">إجمالي المفتوح</div></div></div>';
+ h+='<div class="card"><div class="h2">نقطة المتابعة <span class="e">FOLLOW-UP</span></div>'
+ +'<div class="sub">كل حاجة مفتوحة في النظام في مكان واحد: حوادث لم تُغلق، إجراءات تصحيحية بمسؤول ومدة، المراجعة المستحقة، ومؤشرات تحت المستهدف. علّم «تم» وهتختفي.</div></div>';
+ const grp=(t,arr,c)=>arr.length?'<div class="card"><div class="h2" style="color:var(--'+c+')">'+t+' <span class="badge '+c+'">'+arr.length+'</span></div>'+arr.map(followRow).join('')+'</div>':'';
+ h+=grp('متأخر',b.late,'bad')+grp('هذا الأسبوع',b.week,'warn')+grp('لاحقاً',b.later,'pri')+grp('بدون تاريخ',b.none,'mut');
+ if(!total)h+='<div class="card"><div class="empty">كله متظبط — مفيش حاجة مفتوحة ✓</div></div>';
+ h+='<button class="btn gh sm" style="margin-top:6px" onclick="printReport()">تقرير المتابعة (طباعة / PDF)</button>';
+ return h}
+function reportHTML(){
+ const b=buckets(),la=lastAudit(),lk=lastKpi(),team=teamStats(),openI=openIncidents();
+ const row=(a)=>'<tr>'+a.map(c=>'<td style="border:1px solid #999;padding:4px">'+c+'</td>').join('')+'</tr>';
+ let h='<div style="text-align:center;margin-bottom:14px"><div style="font-size:19px;font-weight:800">مستشفى العربي — وحدة المناظير</div>'
+ +'<div style="font-size:13px;color:#555">تقرير متابعة الوحدة · '+fdate(ymd())+'</div></div>';
+ h+='<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px"><tr style="background:#0f5a5f;color:#fff">'
+ +['المؤشر','القيمة'].map(x=>'<th style="border:1px solid #999;padding:5px;text-align:right">'+x+'</th>').join('')+'</tr>'
+ +row(['متابعات متأخرة',b.late.length])+row(['متابعات هذا الأسبوع',b.week.length])+row(['حوادث مفتوحة',openI.length])
+ +row(['آخر مراجعة',la?fdate(la.date)+' — '+score(la)+'%':'لم تُسجل'])+row(['متوسط تقييم الفريق',team.avg?team.avg+'%':'—'])+'</table>';
+ if(b.late.length||b.week.length){
+  h+='<div style="font-weight:800;margin:10px 0 5px;color:#0f5a5f">المتابعات المستحقة</div><table style="width:100%;border-collapse:collapse;font-size:11.5px">'
+  +'<tr style="background:#eef4f4">'+['البند','المصدر','المسؤول','الاستحقاق','الحالة'].map(x=>'<th style="border:1px solid #999;padding:4px;text-align:right">'+x+'</th>').join('')+'</tr>';
+  b.late.concat(b.week).forEach(o=>{h+=row([esc(o.title),o.kind==='inc'?'حادثة':o.kind==='audit'?'مراجعة':o.kind==='kpi'?'مؤشر':o.kind==='perf'?'أداء':'إجراء',esc(o.owner||'—'),o.due?fshort(o.due):'—',o.days<0?'متأخر '+Math.abs(o.days)+' يوم':'باقي '+o.days+' يوم'])});
+  h+='</table>'}
+ if(openI.length){
+  h+='<div style="font-weight:800;margin:12px 0 5px;color:#0f5a5f">الحوادث المفتوحة</div><table style="width:100%;border-collapse:collapse;font-size:11.5px">'
+  +'<tr style="background:#eef4f4">'+['رقم','النوع','الخطورة','التاريخ','أيام مفتوحة'].map(x=>'<th style="border:1px solid #999;padding:4px;text-align:right">'+x+'</th>').join('')+'</tr>';
+  openI.forEach(i=>{h+=row(['#'+esc(i.no||''),esc(i.type),(SEVS.find(s=>s.k===i.sev)||{}).ar||'',fshort(i.date),ago(i.date)])});
+  h+='</table>'}
+ if(lk){
+  h+='<div style="font-weight:800;margin:12px 0 5px;color:#0f5a5f">مؤشرات '+fm(lk.m)+'</div><table style="width:100%;border-collapse:collapse;font-size:11.5px">'
+  +'<tr style="background:#eef4f4">'+['المؤشر','القيمة','المستهدف','الحالة'].map(x=>'<th style="border:1px solid #999;padding:4px;text-align:right">'+x+'</th>').join('')+'</tr>';
+  kpiRows(lk).forEach(r=>{h+=row([r.ar,(r.unit==='%'?r.val.toFixed(1):num(r.val))+r.unit,(r.dir==='up'?'الهدف ':'الحد الأقصى ')+r.tar+r.unit,r.ok?'مطابق':'يحتاج تصحيح'])});
+  h+='</table>'}
+ if(team.list.length){
+  h+='<div style="font-weight:800;margin:12px 0 5px;color:#0f5a5f">تقييم الفريق</div><table style="width:100%;border-collapse:collapse;font-size:11.5px">'
+  +'<tr style="background:#eef4f4">'+['الزميل','النتيجة','التقدير'].map(x=>'<th style="border:1px solid #999;padding:4px;text-align:right">'+x+'</th>').join('')+'</tr>';
+  team.list.forEach(p=>{h+=row([esc(p.name),p.sc+'%',band(p.sc).ar])});
+  h+='</table>'}
+ h+='<div style="margin-top:18px;font-size:11px;text-align:center;color:#555">تصميم وتطوير م. محمد طه · جميع الحقوق محفوظة ©</div>';
+ return h}
+function printReport(){
+ let pv=document.getElementById('pv');
+ if(!pv){pv=document.createElement('div');pv.id='pv';pv.className='printonly';document.body.appendChild(pv)}
+ pv.innerHTML=reportHTML();
+ document.body.classList.add('printing');
+ setTimeout(()=>{try{window.print()}catch(e){};setTimeout(()=>document.body.classList.remove('printing'),800)},80)}
+
+/* ================= settings / data ================= */
+function openSettings(){
+ openSheet('الإعدادات والنسخ الاحتياطي',
+ '<div class="card" style="box-shadow:none;background:var(--bg);margin:0 0 10px"><div class="h2">البيانات</div>'
+ +'<div class="sub">كل البيانات محفوظة على الجهاز ده فقط (مفيش سيرفر ومفيش مشاركة). اعمل نسخة احتياطية من وقت للتاني.</div></div>'
+ +'<button class="btn sm" onclick="exportData()">⬇ تنزيل نسخة احتياطية</button>'
+ +'<label class="f">استرجاع نسخة</label><input type="file" accept=".json,application/json" onchange="importData(this)">'
+ +'<div style="height:8px"></div><button class="btn gh sm" onclick="seedDemoAsk()">تحميل بيانات تجريبية (للمعاينة)</button>'
+ +'<button class="btn gh sm" style="color:var(--bad);border-color:var(--bad)" onclick="resetAsk()">مسح كل البيانات</button>'
+ +'<div class="mut" style="margin-top:10px">نظام إدارة الوحدة · إصدار 1.0<br>تصميم وتطوير م. محمد طه</div>')}
+function exportData(){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='unit-management-'+ymd()+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('تم تنزيل النسخة الاحتياطية')}
+function importData(inp){const f=inp.files&&inp.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);
+  if(!o||typeof o!=='object'||!('v' in o))throw 0;
+  S=Object.assign(JSON.parse(JSON.stringify(DEF)),o);save();closeSheet();render();toast('تم استرجاع النسخة الاحتياطية')}
+  catch(e){toast('الملف غير صالح')}};r.readAsText(f)}
+function resetAsk(){confirmBox('مسح كل بيانات النظام من الجهاز؟ (النسخة الاحتياطية اللي نزلتها مش هتتأثر)',()=>{
+ S=JSON.parse(JSON.stringify(DEF));save();render();toast('تم مسح البيانات')})}
+function seedDemoAsk(){confirmBox('تحميل بيانات تجريبية للمعاينة؟ البيانات الحالية هتتستبدل — نزّل نسخة احتياطية الأول لو محتاج.',()=>{
+ S=seedDemo();save();render();toast('تم تحميل البيانات التجريبية')})}
+function seedDemo(){
+ const t=new Date(),D=n=>{const d=new Date(t);d.setDate(d.getDate()-n);return ymd(d)};
+ const M=n=>{const d=new Date(t.getFullYear(),t.getMonth()-n,1);return mk(d)};
+ const S2=JSON.parse(JSON.stringify(DEF));
+ const mkA=(days,sets)=>{const res={};ITEMS.forEach(i=>res[i.k]='ok');
+  Object.keys(sets).forEach(k=>res[k]=sets[k]);
+  return {id:uid('au'),date:D(days),auditor:'م. محمد طه',res:res,note:''}};
+ S2.audits.push(mkA(58,{doc2:'bad',inf1:'bad',eqp3:'bad'}));
+ S2.audits.push(mkA(31,{inf1:'bad',mgt3:'bad'}));
+ S2.audits.push(mkA(9,{pat2:'bad'}));
+ S2.incidents.push({id:uid('in'),no:'2026-01',date:D(26),type:'عطل جهاز',sev:'high',desc:'جهاز التنظير توقف أثناء حالة، تم تحويل الحالة لجهاز آخر',imm:'تم إبلاغ الهندسة الطبية وتحويل الحالة',owner:'م. محمد طه',status:'action',cause:'عدم وجود صيانة دورية موثقة للجهاز',actions:[],closedAt:''});
+ S2.incidents.push({id:uid('in'),no:'2026-02',date:D(6),type:'شكوى مريض',sev:'mid',desc:'تأخر موعد الحالة ساعتين عن الموعد المحدد',imm:'تم الاعتذار وإعادة الجدولة',owner:'م. محمد طه',status:'invest',cause:'',actions:[],closedAt:''});
+ S2.incidents.push({id:uid('in'),no:'2026-03',date:D(44),type:'إصابة وخز إبرة',sev:'mid',desc:'وخز إبرة أثناء التخلص من المخلفات',imm:'تم اتباع بروتوكول ما بعد التعرض',owner:'م. محمد طه',status:'closed',cause:'عدم استخدام الحاوية الآمنة',actions:[],closedAt:D(20)});
+ S2.seq=4;
+ S2.kpis[M(2)]={m:M(2),cases:268,upper:150,colon:78,ercp:22,compl:3,cancel:12};
+ S2.kpis[M(1)]={m:M(1),cases:291,upper:163,colon:84,ercp:26,compl:2,cancel:9};
+ S2.kpis[M(0)]={m:M(0),cases:276,upper:158,colon:76,ercp:24,compl:4,cancel:17};
+ const a1=S2.audits[2];
+ S2.actions.push({id:uid('ac'),title:'مراقبة العلامات الحيوية أثناء التهدئة',owner:'أ. سارة',due:D(-2),src:'audit',ref:a1.id,status:'open'});
+ S2.actions.push({id:uid('ac'),title:'صيانة دورية موثقة لجهاز التنظير',owner:'الهندسة الطبية',due:D(1),src:'inc',ref:S2.incidents[0].id,status:'open'});
+ S2.actions.push({id:uid('ac'),title:'تدريب الفريق على الحاوية الآمنة',owner:'م. محمد طه',due:D(12),src:'inc',ref:S2.incidents[2].id,status:'open'});
+ S2.perf.push({id:uid('pf'),name:'أ. سارة',period:quarter(),s:{att:4,qual:4,team:5,doc:4,init:3},note:'',date:D(14)});
+ S2.perf.push({id:uid('pf'),name:'أ. محمود',period:quarter(),s:{att:3,qual:4,team:4,doc:3,init:3},note:'',date:D(14)});
+ S2.perf.push({id:uid('pf'),name:'أ. هدى',period:quarter(),s:{att:5,qual:5,team:5,doc:5,init:4},note:'مبادرة ممتازة في تنظيم السجلات',date:D(13)});
+ S2.perf.push({id:uid('pf'),name:'أ. كريم',period:quarter(),s:{att:2,qual:3,team:3,doc:2,init:2},note:'',date:D(13)});
+ return S2}
+
+/* ================= boot ================= */
+function openSheet(t,html){document.getElementById('sheetBody').innerHTML='<div class="sht"><span>'+esc(t)+'</span><button class="x" onclick="closeSheet()">✕</button></div>'+html;document.getElementById('sheet').classList.add('on')}
+function closeSheet(){document.getElementById('sheet').classList.remove('on')}
+function confirmBox(msg,cb){window._cb=cb;openSheet('تأكيد','<p class="sub" style="font-size:14px">'+esc(msg)+'</p><div class="row"><button class="btn bad" onclick="doConfirm()">تأكيد</button><button class="btn gh" onclick="closeSheet()">إلغاء</button></div>')}
+function doConfirm(){const f=window._cb;closeSheet();if(f)f()}
+(function(){
+ const W=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ const d=new Date();
+ document.getElementById('today').textContent=W[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+' · وحدة المناظير';
+ if(location.search.indexOf('demo')>=0&&!S.audits.length&&!Object.keys(S.kpis).length)S=seedDemo();
+ window.addEventListener('hashchange',()=>{document.getElementById('flt').classList.remove('on');render()});
+ if(!location.hash)location.hash='#/home';
+ render();
+ if(cur().v==='audit'&&cur().id==='new')auditBar();
+ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+})();
+</script>
+</body>
+</html>
