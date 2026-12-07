@@ -64,6 +64,10 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .mini>div{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:5px 3px}
 .mini b{display:block;font-weight:800;font-size:15px;line-height:1.2}
 .mini span{display:block;font-size:9.5px;color:var(--mut);line-height:1.25;margin-top:1px}
+.tile,.mini>div{position:relative;transition:transform .1s,opacity .1s}
+.mini>div{cursor:pointer}
+.tile:active,.mini>div:active{transform:scale(.97);opacity:.85}
+.arw{position:absolute;top:3px;inset-inline-start:4px;color:var(--mut);opacity:.45;line-height:0}
 .stile.wide{grid-column:1/-1;min-height:0}
 .stile.wide .top{display:flex;align-items:center;gap:10px}
 .stile.wide .sic{margin-bottom:0}
@@ -313,18 +317,18 @@ function viewHome(){
  const incs=openIncidents();
  const oldest=incs.length?Math.max.apply(null,incs.map(i=>ago(i.date))):0;
  return '<div class="tiles">'
- +'<div class="tile '+(b.late.length?'bad':'ok')+'" onclick="go(\'follow\')"><div class="n">'+b.late.length+'</div><div class="l">متأخر</div></div>'
- +'<div class="tile '+(openAll?'warn':'ok')+'" onclick="go(\'follow\')"><div class="n">'+openAll+'</div><div class="l">مفتوح للمتابعة</div></div>'
- +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')"><div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div></div>'
+ +'<div class="tile '+(b.late.length?'bad':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+b.late.length+'</div><div class="l">متأخر</div></div>'
+ +'<div class="tile '+(openAll?'warn':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+openAll+'</div><div class="l">مفتوح للمتابعة</div></div>'
+ +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')">'+arw()+'<div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div></div>'
  +'</div>'
  +'<div class="card stat"><div class="h2">حالة الوحدة <span class="e">UNIT STATUS</span></div>'
 +(la?('<div class="srow"><div class="ring sm" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div>'
  +'<div style="flex:1"><div style="font-weight:800;font-size:13px">آخر مراجعة '+score(la)+'%</div>'
  +'<div class="sub" style="font-size:11px">'+fdate(la.date)+(badItems(la).length?' · '+badItems(la).length+' ملاحظة':' · بدون ملاحظات')+'</div></div></div>'):'')
  +'<div class="mini">'
- +'<div><b>'+(team.avg?team.avg+'%':'—')+'</b><span>متوسط تقييم الفريق</span></div>'
- +'<div><b>'+incs.length+'</b><span>حوادث مفتوحة</span></div>'
- +'<div><b>'+(oldest||'—')+'</b><span>أقدم حادثة (يوم)</span></div>'
+ +'<div onclick="go(\'perf\')">'+arw()+'<b>'+(team.avg?team.avg+'%':'—')+'</b><span>متوسط تقييم الفريق</span></div>'
+ +'<div onclick="go(\'inc\')">'+arw()+'<b>'+incs.length+'</b><span>حوادث مفتوحة</span></div>'
+ +'<div onclick="go(\'inc\')">'+arw()+'<b>'+(oldest||'—')+'</b><span>أقدم حادثة (يوم)</span></div>'
  +'</div></div>'
  +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
@@ -343,6 +347,7 @@ function secHead(en,ar){return '<div class="sechd"><div class="e">'+en+'</div><d
 function sec(r,cls,t1,t2,t3,path){
  return '<div class="stile '+cls+'" onclick="go(\''+r+'\')"><div class="sic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></div>'
  +'<div class="st1">'+t1+'</div><div class="st2">'+t2+'</div><div class="st3">'+t3+'</div></div>'}
+function arw(){return '<span class="arw"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>'}
 function st3(){var a=[].slice.call(arguments);return a.map(function(x,i){return '<span class="nw">'+x+(i<a.length-1?' ·':'')+'</span>'}).join(' ')}
 function backBar(){
  const c=cur(),ar='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
