@@ -1,0 +1,40 @@
+import fs from 'node:fs';
+const base='http://127.0.0.1:9333';
+const lst=await (await fetch(base+'/json/list')).json();
+const pg=lst.filter(t=>t.type==='page')[0]||lst[0];
+const ws=new WebSocket(pg.webSocketDebuggerUrl);
+let id=0; const pending=new Map(); const errs=[];
+ws.addEventListener('message',e=>{const m=JSON.parse(e.data);
+ if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);}
+ if(m.method==='Runtime.exceptionThrown')errs.push(m.params.exceptionDetails.text+':'+(m.params.exceptionDetails.exception&&m.params.exceptionDetails.exception.description||''));
+ if(m.method==='Log.entryAdded'&&m.params.entry.level==='error')errs.push('log:'+m.params.entry.text);
+});
+await new Promise(res=>ws.addEventListener('open',res));
+const send=(method,params={})=>new Promise((res,rej)=>{const i=++id;pending.set(i,m=>m.error?rej(new Error(method+': '+JSON.stringify(m.error))):res(m.result));ws.send(JSON.stringify({id:i,method,params}));});
+await send('Page.enable');await send('Runtime.enable');await send('Log.enable');
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+const ev=async expr=>{const o=await send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true});if(o.exceptionDetails)throw new Error(JSON.stringify(o.exceptionDetails.exception&&o.exceptionDetails.exception.description||o.exceptionDetails.text));return o.result.value;};
+const shot=async f=>{const o=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(f,Buffer.from(o.data,'base64'));};
+await send('Page.navigate',{url:'https://mohamedtaha21292.github.io/unit-management/?cb='+Date.now()});
+await new Promise(r=>setTimeout(r,2400));
+const out={};
+out.coverDate=await ev(`(document.getElementById('cvDate')||{}).textContent`);
+out.coverTime=await ev(`(document.getElementById('cvTime')||{}).textContent`);
+out.coverGate=await ev(`(function(){var c=document.getElementById('cover');return {shown:!!c&&getComputedStyle(c).display!=='none',enter:[].slice.call(document.querySelectorAll('button')).filter(b=>b.innerText.indexOf('دخول')>=0).length}})()`);
+await shot('/tmp/ums/shots/final-cover.png');
+await ev(`(function(){[].slice.call(document.querySelectorAll('button')).filter(b=>b.innerText.indexOf('دخول')>=0)[0].click();return 1})()`);
+await new Promise(r=>setTimeout(r,900));
+out.coverGone=await ev(`(function(){var c=document.getElementById('cover');return !c||getComputedStyle(c).display==='none'})()`);
+out.views={};
+for(const v of ['home','audit','kpi','perf','inc','follow']){
+  await ev(`(function(){go('${v}');render();window.scrollTo(0,0);return 1})()`);
+  await new Promise(r=>setTimeout(r,450));
+  out.views[v]=await ev(`document.getElementById('app').innerText.length`);
+}
+await ev(`(function(){['meda','colon','both','ercp'].forEach(function(k){var i=document.getElementById('i_'+k);});go('kpi');render();window.scrollTo(0,0);return 1})()`);
+await new Promise(r=>setTimeout(r,450));
+await shot('/tmp/ums/shots/final-kpi.png');
+out.errors=errs.slice(0,6);
+out.cancelAnywhere=await ev(`(function(){var t=document.body.innerText;return t.indexOf('الإلغاء')>=0||t.indexOf('Cancellation')>=0||t.indexOf('cancellation')>=0})()`);
+console.log(JSON.stringify(out,null,1));
+ws.close();
