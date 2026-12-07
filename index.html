@@ -696,7 +696,7 @@ function doConfirm(){const f=window._cb;closeSheet();if(f)f()}
  const d=new Date();
  document.getElementById('today').textContent=W[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+' · وحدة المناظير';
  if(location.search.indexOf('demo')>=0&&!S.audits.length&&!Object.keys(S.kpis).length)S=seedDemo();
- window.addEventListener('hashchange',()=>{document.getElementById('flt').classList.remove('on');render()});
+ window.addEventListener('hashchange',()=>{document.getElementById('flt').classList.remove('on');closeSheet();render()});
  if(!location.hash)location.hash='#/home';
  render();
  if(cur().v==='audit'&&cur().id==='new')auditBar();
