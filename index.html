@@ -703,16 +703,19 @@ function reportHTML(){
   +box(team.avg?team.avg+'%':'—','تقييم الفريق',C.vio)+'</div>';
 
  // 1) KPI
- let kp='';
+ let rowsS='',rowsF='';
  kpiMonths().slice().reverse().slice(0,12).forEach(m=>{
   const v=S.kpis[m],rows=kpiRows(v),tot=totalCases(v),comp=+v.compl||0,rate=tot?(comp*100/tot):0;
   const okAll=rows.every(r=>r.ok);
-  kp+=TR([fm(m),num(v.meda||0),num(v.colon||0),num(v.both||0),num(v.ercp||0),'<b>'+num(tot)+'</b>',num(comp),rate.toFixed(1)+'%',chip(okAll?'✓':'✗',okAll?C.ok:C.bad)]);
+  rowsS+=TR([fm(m),'<b>'+num(tot)+'</b>',num(comp),rate.toFixed(1)+'%',chip(okAll?'✓':'✗',okAll?C.ok:C.bad)]);
+  rowsF+=TR([fm(m),num(v.meda||0),num(v.colon||0),num(v.both||0),num(v.ercp||0),'<b>'+num(tot)+'</b>',num(comp),rate.toFixed(1)+'%',chip(okAll?'✓':'✗',okAll?C.ok:C.bad)]);
  });
- if(kp){
+ let kp='';
+ if(rowsF){
   const t=S.targets;
-  kp=T(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],kp,560)
-   +'<div style="font-size:9px;color:'+C.mut+';margin-top:4px">المستهدف: '+num(t.cases||0)+' حالة شهرياً · الحد الأقصى للمضاعفات '+num(t.compl||0)+'% · الإجمالي يُحسب من الأربعة تلقائياً.<br>الحالة: <b style="color:'+C.ok+'">✓</b> مطابق للمستهدف · <b style="color:'+C.bad+'">✗</b> يحتاج تصحيح.</div>';
+  const note='<div style="font-size:9px;color:'+C.mut+';margin-top:4px">المستهدف: '+num(t.cases||0)+' حالة شهرياً · الحد الأقصى للمضاعفات '+num(t.compl||0)+'% · الإجمالي يُحسب من الأربعة تلقائياً.<br>الحالة: <b style="color:'+C.ok+'">✓</b> مطابق للمستهدف · <b style="color:'+C.bad+'">✗</b> يحتاج تصحيح.</div>';
+  kp='<div class="noprint">'+T(['الشهر','الإجمالي','مضاعفات','المعدل','الحالة'],rowsS,320)+'</div>'
+   +'<div class="printonly">'+T(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>'+note;
  }
  h+=sec('1','مؤشرات الأداء','KEY PERFORMANCE INDICATORS',C.blue,kp,'لا توجد أرقام شهرية مسجلة بعد.');
 
@@ -730,18 +733,23 @@ function reportHTML(){
  h+=sec('3','إدارة الأداء','PERFORMANCE MANAGEMENT',C.vio,pf?T(['الزميل','آخر تقييم','التاريخ'],pf,320)+(team.avg?'<div style="font-size:9px;color:'+C.mut+';margin-top:4px">متوسط الفريق: '+team.avg+'% · '+team.list.length+' زميل</div>':''):'','لم تُسجل تقييمات للفريق بعد.');
 
  // 4) incidents
- let ic='';
+ let icS='',icF='';
  S.incidents.slice().sort((x,y)=>y.date<x.date?-1:1).slice(0,20).forEach(i=>{
-  const sv=(SEVS.find(s=>s.k===i.sev)||{}).ar||'',st=(ISTATUS.find(s=>s.k===i.status)||{}).ar||'';
+  const sv=(SEVS.find(s=>s.k===i.sev)||{}).ar||'';
   const col=i.status==='closed'?C.ok:i.status==='investigating'?C.warn:C.bad;
-  ic+=TR(['#'+esc(i.no||''),fshort(i.date),esc(i.type),sv,chip(i.status==='closed'?'مغلق':'مفتوح',col),i.status==='closed'?'—':ago(i.date)+' يوم']);
+  const st=chip(i.status==='closed'?'مغلق':'مفتوح',col);
+  icS+=TR(['#'+esc(i.no||''),fshort(i.date),esc(i.type),st]);
+  icF+=TR(['#'+esc(i.no||''),fshort(i.date),esc(i.type),sv,st,i.status==='closed'?'—':ago(i.date)+' يوم']);
  });
- h+=sec('4','الإبلاغ عن الحوادث والتحقيق','INCIDENT REPORTING & INVESTIGATION',C.bad,ic?T(['الرقم','التاريخ','النوع','الخطورة','الحالة','مفتوحة'],ic,460):'','لا توجد حوادث مسجلة.');
+ let ic='';
+ if(icF)ic='<div class="noprint">'+T(['الرقم','التاريخ','النوع','الحالة'],icS,320)+'</div>'
+  +'<div class="printonly">'+T(['الرقم','التاريخ','النوع','الخطورة','الحالة','مفتوحة'],icF)+'</div>';
+ h+=sec('4','الإبلاغ عن الحوادث والتحقيق','INCIDENT REPORTING & INVESTIGATION',C.bad,ic,'لا توجد حوادث مسجلة.');
 
  // 5) follow-up
  let fu='';
  const grp=(t,arr,c)=>arr.length?('<div style="margin:5px 0 3px"><span style="font-size:10px;font-weight:800;color:'+c+'">'+t+' ('+arr.length+')</span></div>'
-   +T(['البند','المصدر','المسؤول','الاستحقاق'],arr.map(o=>TR([esc(o.title),esc(o.sub||''),esc(o.owner||'—'),o.due?fshort(o.due):'—'])).join(''),420)):'';
+   +T(['البند','المصدر','المسؤول','الاستحقاق'],arr.map(o=>TR([esc(o.title),esc(o.sub||''),esc(o.owner||'—'),o.due?fshort(o.due):'—'])).join(''),340)):'';
  fu=grp('متأخر',b.late,C.bad)+grp('هذا الأسبوع',b.week,C.warn)+grp('لاحقاً',b.later,C.blue);
  h+=sec('5','نقطة المتابعة','FOLLOW-UP',C.warn,fu,'لا توجد بنود مفتوحة — كل شيء مغلق.');
 
