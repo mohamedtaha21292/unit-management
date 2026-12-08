@@ -56,9 +56,9 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .back:active{opacity:.7}
 .nw{white-space:nowrap}
 .replist{display:flex;flex-direction:column;gap:7px}
-.reprow{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--bd);border-inline-start:4px solid var(--rc,#0f5a5f);border-radius:12px;background:#fff;cursor:pointer}
+.reprow{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--bd);border-top:3px solid var(--rc,#0f5a5f);border-radius:14px;background:#fff;cursor:pointer;box-shadow:var(--sh)}
 .reprow:active{opacity:.72}
-.reprow .ric{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.reprow .ric{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto}
 .reprow b{font-size:13px;display:block;line-height:1.3}
 .reprow .rmut{font-size:10.5px;color:var(--mut);line-height:1.4;margin-top:2px}
 .reprow .rtag{margin-inline-start:auto;font-size:9px;font-weight:800;color:#fff;background:var(--rc);padding:2px 6px;border-radius:7px;flex:0 0 auto}
@@ -351,11 +351,6 @@ function viewHome(){
  +'<div onclick="go(\'inc\')">'+arw()+'<b>'+incs.length+'</b><span>حوادث مفتوحة</span></div>'
  +'<div onclick="go(\'inc\')">'+arw()+'<b>'+(oldest||'—')+'</b><span>أقدم حادثة (يوم)</span></div>'
  +'</div></div>'
- +'<div class="card"><div class="h2">التقارير <span class="e">REPORTS</span></div><div class="replist">'
-+'<div class="reprow r1" onclick="go(\'report\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></div><div><b>تقرير مفصل</b><div class="rmut">كل حاجة بالأرقام: مؤشرات، مراجعات، أداء، حوادث، متابعة</div></div><span class="rtag">PDF</span></div>'
-+'<div class="reprow r2" onclick="go(\'staffrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5"/></svg></div><div><b>تقرير الزملاء</b><div class="rmut">تقييم كل زميل لوحده بالمعايير والسجل — داخلي</div></div><span class="rtag">PDF</span></div>'
-+'<div class="reprow r3" onclick="go(\'pubrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg></div><div><b>نسخة للجهات الخارجية</b><div class="rmut">بلا أسماء ولا درجات فردية — أرقام مجمّعة فقط</div></div><span class="rtag">PDF</span></div>'
-+'</div></div>'
 +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
  +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(num(totalCases(lk))+' حالة · '+fm(lk.m)):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
@@ -367,6 +362,12 @@ function viewHome(){
  +'<div><div class="st1">نقطة المتابعة</div><div class="st2">FOLLOW-UP</div></div></div>'
  +'<div class="badges"><span class="badge bad">متأخر '+b.late.length+'</span><span class="badge warn">هذا الأسبوع '+b.week.length+'</span><span class="badge pri">لاحقاً '+b.later.length+'</span></div>'
  +'</div>'
+ +'</div>'
+ +'<div class="card"><div class="h2">التقارير <span class="e">REPORTS</span></div><div class="replist">'
++'<div class="reprow r1" onclick="go(\'report\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></div><div><b>تقرير مفصل</b><div class="rmut">كل حاجة بالأرقام: مؤشرات، مراجعات، أداء، حوادث، متابعة</div></div><span class="rtag">PDF</span></div>'
++'<div class="reprow r2" onclick="go(\'staffrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5"/></svg></div><div><b>تقرير الزملاء</b><div class="rmut">تقييم كل زميل لوحده بالمعايير والسجل — داخلي</div></div><span class="rtag">PDF</span></div>'
++'<div class="reprow r3" onclick="go(\'pubrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg></div><div><b>نسخة للجهات الخارجية</b><div class="rmut">بلا أسماء ولا درجات فردية — أرقام مجمّعة فقط</div></div><span class="rtag">PDF</span></div>'
++'</div></div>'
 }
 function secHead(en,ar){return '<div class="sechd"><div class="e">'+en+'</div><div class="a">'+ar+'</div></div>'}
 function sec(r,cls,t1,t2,t3,path){
