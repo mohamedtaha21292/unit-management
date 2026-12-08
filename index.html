@@ -211,7 +211,17 @@ body.printing .dt{display:none}
  .printonly{display:block}
  .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
 }
+.tecard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:9px 10px;margin-bottom:8px}
+.tehd{display:flex;align-items:center;gap:8px}
+.tename{flex:1;min-width:0;text-align:right;background:none;border:0;padding:0;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--tx);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:7px}
+.telab{display:block;text-align:center;min-width:0}
+.telab>span{display:block;font-size:9.5px;color:var(--mut);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tesel{width:100%;padding:8px 0;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--pri);font-family:inherit;font-size:14px;font-weight:800;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
+.tesel:focus{outline:2px solid var(--pri2);outline-offset:1px}
+.teok{background:rgba(22,163,74,.12);border:1px solid var(--ok);color:var(--ok);border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:800;margin-top:10px;text-align:center}
 </style>
+
 </head>
 <body>
 <div class="cv" id="cover">
@@ -263,6 +273,7 @@ const INC_TYPES=['سقوط مريض','خطأ دواء','نقص مستلزمات'
 const SEVS=[{k:'low',ar:'منخفضة',c:'var(--ok)'},{k:'mid',ar:'متوسطة',c:'var(--warn)'},{k:'high',ar:'عالية',c:'var(--bad)'},{k:'crit',ar:'حرجة',c:'#7f1d1d'}];
 const ISTATUS=[{k:'open',ar:'مفتوح'},{k:'invest',ar:'تحت التحقيق'},{k:'action',ar:'إجراء تصحيحي'},{k:'closed',ar:'مغلق'}];
 const DIMS=[{k:'att',ar:'الالتزام والحضور'},{k:'qual',ar:'جودة العمل'},{k:'team',ar:'العمل الجماعي'},{k:'doc',ar:'التوثيق'},{k:'init',ar:'المبادرة والتحسين'}];
+const DSHORT={att:'الالتزام',qual:'الجودة',team:'الفريق',doc:'التوثيق',init:'المبادرة'};
 const DEF={v:1,audits:[],actions:[],incidents:[],kpis:{},targets:{cases:300,compl:1},perf:[],extraStaff:[],seq:1,cfg:{incDays:14}};
 let S=load(),F={},DEMO=false;
 
@@ -607,24 +618,58 @@ function saveTargets(){S.targets={cases:+document.getElementById('t_cases').valu
 
 /* ================= 3) PERFORMANCE ================= */
 function quarter(){const d=new Date();return d.getFullYear()+'-Q'+(Math.floor(d.getMonth()/3)+1)}
+function arTime(){const d=new Date(),h=d.getHours(),m=('0'+d.getMinutes()).slice(-2);return (h%12||12)+':'+m+' '+(h<12?'ص':'م')}
+function teamSheet(){if(!F.team)F.team={period:quarter(),rows:{},msg:''};return F.team}
+function evalFor(name,period){return S.perf.filter(p=>p.name===name&&String(p.period||'')===String(period)).sort((a,b)=>(b.date||'')>(a.date||'')?1:-1)[0]||null}
+function teamSeed(name){const t=teamSheet();if(t.rows[name])return t.rows[name];
+ const ex=evalFor(name,t.period),r={};if(ex&&ex.s)DIMS.forEach(d=>r[d.k]=+ex.s[d.k]||0);t.rows[name]=r;return r}
+function teBadge(r){const filled=DIMS.every(d=>+r[d.k]>0),sc=perfScore({s:r}),b=band(sc);
+ return filled?{c:b.c,t:sc+'% · '+b.ar}:{c:'',t:(DIMS.some(d=>+r[d.k]>0)?'ناقص':'لم يُقيَّم')}}
+function teamSet(i,k,v){const t=teamSheet(),n=staffNames()[i];if(!n)return;
+ teamSeed(n);t.rows[n][k]=+v||0;t.msg='';
+ const bb=teBadge(t.rows[n]),el=document.getElementById('tesc'+i);
+ if(el){el.className='badge '+bb.c;el.textContent=bb.t}
+ const m=document.getElementById('temsg');if(m)m.innerHTML=''}
+function teamPeriod(v){const t=teamSheet();t.period=(v||'').trim()||quarter();t.rows={};t.msg='';render()}
+function saveAllEvals(){
+ const t=teamSheet(),per=(t.period||'').trim()||quarter(),names=staffNames();let saved=0,skipped=0;
+ names.forEach(n=>{const r=t.rows[n]||{};
+  if(!DIMS.every(d=>+r[d.k]>0)){skipped++;return}
+  const sc={};DIMS.forEach(d=>sc[d.k]=+r[d.k]);
+  const ex=evalFor(n,per);
+  if(ex){ex.s=sc;ex.date=ymd();ex.period=per}
+  else S.perf.push({id:uid('pf'),name:n,period:per,s:sc,note:'',date:ymd()});
+  saved++});
+ if(!saved){toast('املأ المعايير الخمسة لزميل واحد على الأقل');return}
+ save();
+ t.msg='تم حفظ '+saved+' تقييم للفترة <bdi>'+esc(per)+'</bdi> · <bdi>'+esc(arTime())+'</bdi>'+(skipped?' · '+skipped+' صف ناقص لم يُحفظ':'');
+ t.rows={};render();toast('تم حفظ '+saved+' تقييم')}
+function addStaffAsk(){openSheet('إضافة زميل','<input id="news" placeholder="اسم الزميل"><div class="row" style="margin-top:10px"><button class="btn" onclick="addStaffName()">حفظ</button><button class="btn gh" onclick="closeSheet()">إلغاء</button></div>')}
 function viewPerf(id){
  const H=secHead('Performance Management','إدارة الأداء','تقييم سريع لكل زميل بالبنود، ومتوسط الفريق يظهر في حالة الوحدة.');
  if(id)return H+viewPerfEval(decodeURIComponent(id));
- const team=teamStats(),names=staffNames();
- let h=H+'<div class="card"><div class="h2">فريق الوحدة <span class="e">TEAM PERFORMANCE</span></div>';
- if(!team.list.length)h+='<div class="empty">لا توجد تقييمات.</div>';
- else{
-  h+='<div style="display:flex;gap:12px;align-items:center"><div class="ring" style="--p:'+team.avg+'%"><i>'+team.avg+'</i></div>'
-  +'<div style="flex:1"><div style="font-weight:800">متوسط الفريق '+team.avg+'%</div><div class="mut">'+team.list.length+' زميل مقيّم · '+team.low.length+' يحتاج خطة تحسين</div></div></div>';
-  h+='<div style="margin-top:10px">'+team.list.map(p=>{const b=band(p.sc);
-   return '<div class="item" onclick="go(\'perf/'+encodeURIComponent(p.name)+'\')" style="cursor:pointer"><div class="tx"><b>'+esc(p.name)+'</b>'
-   +'<div class="meta"><span class="badge '+b.c+'">'+p.sc+'% · '+b.ar+'</span><span>'+fshort(p.date)+'</span></div></div>'
-   +'<button class="btn ico gh" title="مسح" onclick="event.stopPropagation();delPerfName(\''+esc(p.name).replace(/'/g,'')+'\')">✕</button></div>'}).join('')+'</div>'}
- h+='</div><button class="btn" onclick="pickStaff()">+ تقييم جديد</button>';
- const low=team.low;
- if(low.length)h+='<div class="card" style="border-inline-start:5px solid var(--bad)"><div class="h2">يحتاج خطة تحسين</div>'
-  +low.map(p=>'<div class="item"><div class="tx">'+esc(p.name)+'<div class="meta">'+p.sc+'% — أقل من 60%</div></div><span class="badge bad">متابعة</span></div>').join('')
-  +'</div>';
+ const t=teamSheet(),names=staffNames(),team=teamStats();
+ let h=H+'<div class="card"><div class="row" style="align-items:flex-end">'
+  +'<div><label class="f">الفترة</label><input id="tp" value="'+esc(t.period)+'" onchange="teamPeriod(this.value)"></div>'
+  +'<div><label class="f">متوسط الفريق</label><div style="font-size:22px;font-weight:800;color:var(--pri)">'+team.avg+'%</div></div></div>'
+  +'<div class="mut" style="margin-top:6px">'+team.list.length+' زميل مقيّم · '+names.length+' في القائمة</div>'
+  +'<button class="btn" style="margin-top:12px" onclick="saveAllEvals()">حفظ الكل</button>'
+  +'<div id="temsg">'+(t.msg?'<div class="teok">'+t.msg+'</div>':'')+'</div></div>';
+ if(!names.length)return h+'<div class="card"><div class="empty">لا يوجد زملاء في القائمة — أضف زميلاً.</div></div>'
+  +'<button class="btn gh sm" onclick="addStaffAsk()">+ إضافة زميل</button>';
+ names.forEach((n,i)=>{const r=teamSeed(n),bb=teBadge(r);
+  h+='<div class="tecard"><div class="tehd">'
+   +'<button class="tename" onclick="go(\'perf/'+encodeURIComponent(n)+'\')">'+esc(n)+'</button>'
+   +'<span class="badge '+bb.c+'" id="tesc'+i+'">'+bb.t+'</span>'
+   +'<button class="btn ico gh" title="مسح" onclick="delPerfName(\''+esc(n).replace(/'/g,'')+'\')">✕</button>'
+   +'</div><div class="tegrid">'
+   +DIMS.map(d=>{const v=+r[d.k]||0;
+     return '<label class="telab"><span>'+(DSHORT[d.k]||d.ar)+'</span><select class="tesel" onchange="teamSet('+i+',\''+d.k+'\',this.value)">'
+      +'<option value="0"'+(v?'':' selected')+'>–</option>'
+      +[1,2,3,4,5].map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+k+'</option>').join('')
+      +'</select></label>'}).join('')
+   +'</div></div>'});
+ h+='<button class="btn gh sm" onclick="addStaffAsk()">+ إضافة زميل</button>';
  return h}
 function pickStaff(){
  const names=staffNames();
@@ -632,7 +677,7 @@ function pickStaff(){
  +'</div><label class="f">أو اكتب اسم جديد</label><div class="row"><input id="news" placeholder="اسم الزميل"><button class="btn ico" style="width:auto" onclick="addStaffName()">إضافة</button></div>'
  )}
 function addStaffName(){const v=(document.getElementById('news').value||'').trim();if(!v)return;
- if(!S.extraStaff.includes(v))S.extraStaff.push(v);save();closeSheet();go('perf/'+encodeURIComponent(v))}
+ if(!S.extraStaff.includes(v))S.extraStaff.push(v);save();closeSheet();F.team&&(F.team.rows={});go('perf');render();toast('تمت إضافة '+v)}
 function viewPerfEval(name){
  if(!F.ev||F.ev.name!==name)F.ev={name:name,period:quarter(),s:{},note:''};
  const E=F.ev;
