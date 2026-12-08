@@ -1040,15 +1040,17 @@ function xlsxSheets(){
   DOMAINS.forEach((d,di)=>{ITEMS.filter(i=>i.di===di).forEach(i=>{
    const r=a.res[i.k]||'';s3.push([a.date,a.auditor||'',sc,bad,d.ar,i.t,r==='ok'?'✓':r==='bad'?'✕':''])})})});
  // 4) incidents
- const s4=[H(['الرقم','النوع','التاريخ','الوقت','الحدث','الإجراء','تاريخ المتابعة','الحالة'])];
+ const s4=[H(['الرقم','النوع','الخطورة','التاريخ','الوقت','الحدث','الإجراء','المسؤول','تاريخ المتابعة','الحالة'])];
  if(!S.incidents.length)s4.push(['لا توجد حوادث']);
  S.incidents.slice().sort((a,b)=>(a.date||'')<(b.date||'')?1:-1).forEach(i=>{
   const acts=S.actions.filter(x=>x.ref===i.id&&x.status!=='done').sort((a,b)=>(a.due||'')<(b.due||'')?-1:1);
-  s4.push(['#'+(i.no||''),i.type||'',i.date||'',i.time||'',i.desc||'',i.imm||'',acts[0]?acts[0].due:'',i.status==='closed'?'مغلقة':'مفتوحة'])});
+  const sv=(SEVS.find(s=>s.k===i.sev)||{}).ar||'';
+  s4.push(['#'+(i.no||''),i.type||'',sv,i.date||'',i.time||'',i.desc||'',i.imm||'',i.owner||'',acts[0]?acts[0].due:'',i.status==='closed'?'مغلقة':'مفتوحة'])});
  // 5) performance
- const s5=[H(['الزميل','الفترة','التاريخ','الدرجة %','الفئة'])];
+ const s5=[H(['الزميل','الفترة','التاريخ'].concat(DIMS.map(d=>d.ar)).concat(['الدرجة %','الفئة']))];
  if(!S.perf.length)s5.push(['لا توجد تقييمات']);
- S.perf.slice().sort((a,b)=>(a.date||'')<(b.date||'')?1:-1).forEach(p=>{const sc=perfScore(p);s5.push([p.name||'',p.period||'',p.date||'',sc,band(sc).ar])});
+ S.perf.slice().sort((a,b)=>(a.date||'')<(b.date||'')?1:-1).forEach(p=>{const sc=perfScore(p);
+  s5.push([p.name||'',p.period||'',p.date||''].concat(DIMS.map(d=>+(p.s&&p.s[d.k])||0)).concat([sc,band(sc).ar]))});
  // 6) follow-up
  const s6=[H(['البند','المصدر','المسؤول','الاستحقاق','الحالة'])];
  const fit=followItems();
@@ -1077,15 +1079,16 @@ function xlsxSheets(){
   {name:'دخول',xml:xsheet(s1,[40])},
   {name:'أرقام الشهر',xml:xsheet(s2,W2)},
   {name:'المراجعات',xml:xsheet(s3,[12,16,10,14,18,46,9])},
-  {name:'الحوادث',xml:xsheet(s4,[9,20,12,9,40,30,14,10])},
-  {name:'الأداء',xml:xsheet(s5,[18,12,12,10,14])},
+  {name:'الحوادث',xml:xsheet(s4,[9,20,11,12,9,40,30,16,14,10])},
+  {name:'الأداء',xml:xsheet(s5,[18,12,12,13,13,13,13,13,10,14])},
   {name:'المتابعة',xml:xsheet(s6,[40,16,16,12,16])},
   {name:'التقرير',xml:xsheet(s7,[22,14,14,12,16])}];
 }
 function xlsxBlob(){
  const sh=xlsxSheets();
  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-  +sh.map((x,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>';
+  +sh.map((x,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')
+  +'<Default Extension="json" ContentType="application/json"/></Types>';
  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
   +sh.map((x,i)=>'<sheet name="'+xe(x.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>';
@@ -1094,6 +1097,7 @@ function xlsxBlob(){
   +'<Relationship Id="rId'+(sh.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
  const files=[{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wbr},{name:'xl/styles.xml',data:xstyles()}];
  sh.forEach((x,i)=>files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:x.xml}));
+ files.push({name:'um/data.json',data:JSON.stringify({app:'unit-management',v:S.v||1,ts:new Date().toISOString(),state:S})});
  return xzip(files)}
 function exportXlsx(){try{
  const blob=xlsxBlob();const a=document.createElement('a');
@@ -1101,11 +1105,169 @@ function exportXlsx(){try{
  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
  toast('تم تصدير ملف الإكسيل')}catch(e){toast('تعذر التصدير: '+e.message)}}
 
+/* ================= Excel import ================= */
+function xdoc(s){return new DOMParser().parseFromString(s,'application/xml')}
+function xrel(xml){const o={};if(!xml)return o;const rs=xdoc(xml).getElementsByTagName('Relationship');
+ for(let i=0;i<rs.length;i++)o[rs[i].getAttribute('Id')]=rs[i].getAttribute('Target');return o}
+async function xunzip(buf){
+ const u8=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder('utf-8');let e=-1;
+ for(let i=u8.length-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(u8.length-i>66000)break}
+ if(e<0)throw new Error('الملف ليس ملف إكسيل');
+ const cnt=dv.getUint16(e+10,true),cd=dv.getUint32(e+16,true),ent={};let p=cd;
+ for(let k=0;k<cnt;k++){
+  if(dv.getUint32(p,true)!==0x02014b50)break;
+  const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nlen=dv.getUint16(p+28,true),elen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+  ent[dec.decode(u8.subarray(p+46,p+46+nlen))]={method:method,csize:csize,lho:lho};
+  p+=46+nlen+elen+clen}
+ const out={};
+ for(const name in ent){const f=ent[name];
+  const nlen=dv.getUint16(f.lho+26,true),elen=dv.getUint16(f.lho+28,true),start=f.lho+30+nlen+elen;
+  const raw=u8.subarray(start,start+f.csize);
+  if(f.method===0)out[name]=dec.decode(raw);
+  else if(typeof DecompressionStream==='function'){
+   const st=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+   out[name]=dec.decode(await new Response(st).arrayBuffer())}
+  else throw new Error('صيغة ضغط غير مدعومة')}
+ return out}
+function xshared(xml){const out=[];if(!xml)return out;const sis=xdoc(xml).getElementsByTagName('si');
+ for(let i=0;i<sis.length;i++){let s='';const ts=sis[i].getElementsByTagName('t');for(let k=0;k<ts.length;k++)s+=ts[k].textContent;out.push(s)}return out}
+function xrows(xml,shared){
+ const doc=xdoc(xml),rs=doc.getElementsByTagName('row'),out=[];
+ for(let i=0;i<rs.length;i++){
+  const idx=+(rs[i].getAttribute('r')||(i+1)),row=[],cs=rs[i].getElementsByTagName('c');
+  for(let j=0;j<cs.length;j++){
+   const c=cs[j],t=c.getAttribute('t');let ci=j;
+   const m=(c.getAttribute('r')||'').match(/^([A-Z]+)/);
+   if(m){let n=0;for(let q=0;q<m[1].length;q++)n=n*26+(m[1].charCodeAt(q)-64);ci=n-1}
+   let v='';
+   if(t==='inlineStr'){const ts=c.getElementsByTagName('t');for(let q=0;q<ts.length;q++)v+=ts[q].textContent}
+   else{const vv=c.getElementsByTagName('v')[0],raw=vv?vv.textContent:'';v=(t==='s')?(shared[+raw]||''):raw}
+   row[ci]=v}
+  out[idx-1]=row}
+ return out.map(r=>r||[]).filter(r=>r.length)}
+function xnum(v){const n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0}
+function xnorm(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()}
+function normalizeState(o){const d=Object.assign(JSON.parse(JSON.stringify(DEF)),o||{});
+ if(d.audits&&d.audits.length)d.audits.forEach(a=>{if(a&&a.res)Object.keys(a.res).forEach(k=>{if(a.res[k]==='na')delete a.res[k]})});
+ return d}
+function stateFromSheets(sh){
+ const st=JSON.parse(JSON.stringify(DEF));st.cfg=Object.assign({},DEF.cfg);
+ st.cfg.kpiExtra=[];st.audits=[];st.actions=[];st.incidents=[];st.kpis={};st.perf=[];st.targets={cases:300,compl:1};
+ const m=sh['أرقام الشهر']||[];
+ if(m.length>1){
+  const head=m[0].map(xnorm),skip={};['الشهر','الإجمالي','المضاعفات','الهدف','الحالة'].forEach(s=>skip[s]=1);
+  const cols=[];for(let i=1;i<head.length;i++)if(head[i]&&!skip[head[i]])cols.push({i:i,ar:head[i]});
+  const base={};PROC_BASE.forEach(p=>base[xnorm(p.ar)]=p.k);
+  const keyFor=function(ar){const k=base[xnorm(ar)];if(k)return k;
+   const ex=st.cfg.kpiExtra.filter(e=>xnorm(e.ar)===xnorm(ar))[0];if(ex)return ex.k;
+   const nk='xi'+(st.cfg.kpiExtra.length+1);st.cfg.kpiExtra.push({k:nk,ar:xnorm(ar)});return nk};
+  const iCompl=head.indexOf('المضاعفات'),iTar=head.indexOf('الهدف');let tar=0;
+  m.slice(1).forEach(r=>{
+   const lab=xnorm(r[0]),mm=MONTHS.indexOf(lab.split(' ')[0]),yy=(lab.split(' ')[1]||'').replace(/[^\d]/g,'');
+   if(mm<0||!yy)return;
+   const rec={m:yy+'-'+('0'+(mm+1)).slice(-2)};
+   cols.forEach(c=>{rec[keyFor(c.ar)]=xnum(r[c.i])});
+   rec.compl=iCompl>0?xnum(r[iCompl]):0;
+   st.kpis[rec.m]=rec;
+   if(iTar>0&&xnum(r[iTar]))tar=xnum(r[iTar])});
+  if(tar)st.targets.cases=tar}
+ const a=sh['المراجعات']||[];
+ if(a.length>1){
+  const head=a[0].map(xnorm);
+  const iD=head.indexOf('التاريخ'),iAud=head.indexOf('المراجع'),iSec=head.indexOf('القسم'),iIt=head.indexOf('البند'),iMk=head.indexOf('العلامة');
+  let cur=null,ck='';
+  a.slice(1).forEach(r=>{
+   const d=xnorm(r[iD]);if(!d)return;
+   const aud=xnorm(r[iAud]),k=d+'|'+aud;
+   if(k!==ck){ck=k;cur={id:uid('au'),date:d,auditor:aud,res:{},note:''};st.audits.push(cur)}
+   const item=xnorm(r[iIt]);if(!item)return;
+   let it=ITEMS.filter(x=>xnorm(x.t)===item)[0];
+   if(!it){const di=DOMAINS.map(x=>xnorm(x.ar)).indexOf(xnorm(r[iSec]));it=ITEMS.filter(x=>x.di===di)[0]}
+   if(!it)return;
+   const mk=xnorm(r[iMk]);
+   if(mk==='✓')cur.res[it.k]='ok';else if(mk==='✕')cur.res[it.k]='bad'});
+ }
+ const ic=sh['الحوادث']||[];
+ if(ic.length>1){
+  const head=ic[0].map(xnorm),gi=function(n){return head.indexOf(n)};
+  ic.slice(1).forEach(r=>{
+   const type=xnorm(r[gi('النوع')]);if(!type)return;
+   const sevAr=xnorm(r[gi('الخطورة')]);
+   const sev=(SEVS.filter(s=>s.ar===sevAr)[0]||{}).k||'';
+   const noRaw=xnorm(r[gi('الرقم')]).replace(/[^\d\-]/g,'');
+   st.incidents.push({id:uid('in'),no:noRaw||String(st.incidents.length+1),date:xnorm(r[gi('التاريخ')]),time:xnorm(r[gi('الوقت')]),
+    type:type,sev:sev,desc:xnorm(r[gi('الحدث')]),imm:xnorm(r[gi('الإجراء')]),owner:xnorm(r[gi('المسؤول')]),
+    status:xnorm(r[gi('الحالة')]).indexOf('مغلق')>=0?'closed':'open',cause:'',actions:[],closedAt:''})});
+  const mx=st.incidents.reduce((mx,i)=>{const n=+String(i.no).split('-').pop();return n>mx?n:mx},0);
+  st.seq=mx+1}
+ const pr=sh['الأداء']||[];
+ if(pr.length>1){
+  const head=pr[0].map(xnorm),gi=function(n){return head.indexOf(n)};
+  pr.slice(1).forEach(r=>{
+   const name=xnorm(r[gi('الزميل')]);if(!name)return;
+   const s={},tot=xnum(r[gi('الدرجة %')]);
+   DIMS.forEach(d=>{const i=head.indexOf(xnorm(d.ar));s[d.k]=i>0?xnum(r[i]):0});
+   if(!DIMS.some(d=>s[d.k]))DIMS.forEach(d=>{s[d.k]=Math.max(0,Math.min(5,Math.round(tot/20)))});
+   st.perf.push({id:uid('pf'),name:name,period:xnorm(r[gi('الفترة')]),date:xnorm(r[gi('التاريخ')]),s:s,note:''})});
+ }
+ const fo=sh['المتابعة']||[];
+ if(fo.length>1){
+  const head=fo[0].map(xnorm),gi=function(n){return head.indexOf(n)};
+  fo.slice(1).forEach(r=>{
+   const t=xnorm(r[gi('البند')]),src=xnorm(r[gi('المصدر')]);
+   if(!t||src.indexOf('إجراء تصحيحي')<0)return;
+   st.actions.push({id:uid('ac'),title:t,owner:xnorm(r[gi('المسؤول')])||'م. محمد طه',due:'',
+    src:src.indexOf('حادثة')>=0?'inc':'audit',ref:'',status:'open'})});
+ }
+ return st}
+async function readXlsx(file){
+ const z=await xunzip(await file.arrayBuffer());
+ const side=z['um/data.json'];
+ if(side){let o=null;try{o=JSON.parse(side)}catch(e){}
+  const st=o&&o.state?o.state:(o&&('v' in o)?o:null);
+  if(st&&typeof st==='object')return {state:normalizeState(st),exact:true}}
+ const wb=z['xl/workbook.xml'];
+ if(!wb)throw new Error('الملف ليس ملف إكسيل');
+ const shared=xshared(z['xl/sharedStrings.xml']),rels=xrel(z['xl/_rels/workbook.xml.rels']);
+ const shs=xdoc(wb).getElementsByTagName('sheet'),sh={};const RID='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ for(let i=0;i<shs.length;i++){
+  const nm=shs[i].getAttribute('name'),rid=shs[i].getAttribute('r:id')||shs[i].getAttributeNS(RID,'id')||'';
+  let tgt=rels[rid]||('worksheets/sheet'+(i+1)+'.xml');
+  tgt=String(tgt).replace(/^\//,'').replace(/^\.\//,'');if(tgt.indexOf('xl/')!==0)tgt='xl/'+tgt;
+  const xml=z[tgt];if(xml)sh[nm]=xrows(xml,shared)}
+ return {state:stateFromSheets(sh),exact:false}}
+function xlsxImportAsk(inp){const f=inp.files&&inp.files[0];if(!f)return;inp.value='';
+ toast('جارٍ قراءة الملف…');
+ readXlsx(f).then(function(res){
+  const C=res.state;
+  const rows=[['أرقام الشهر',Object.keys(C.kpis).length+' شهر'],['المراجعات',C.audits.length+' جولة'],
+   ['الحوادث',C.incidents.length+' بلاغ'],['الأداء',C.perf.length+' تقييم'],['المتابعة',C.actions.length+' إجراء تصحيحي']];
+  const cur=S.audits.length+S.incidents.length+S.perf.length+Object.keys(S.kpis).length;
+  window._imp=C;
+  openSheet('استيراد بيانات من إكسيل',
+   '<div class="card" style="box-shadow:none;background:var(--bg)"><div style="font-weight:800;font-size:13px">'+esc(f.name)+'</div>'
+   +'<div class="mut" style="margin-top:4px">'+(res.exact?'الملف كامل: بياناته زي ما اتصدرت بالظبط':'ملف أُعيد حفظه — استُوردت الأوراق'+(res.exact?'':' (البيانات الناقصة زي مسؤول الحادثة وتاريخ الإجراءات هتكون فاضية)'))+'</div></div>'
+   +'<div class="card" style="box-shadow:none;background:var(--bg)"><div class="h2">اللي في الملف</div>'
+   +rows.map(r=>'<div class="item"><div class="tx">'+esc(r[0])+'</div><b>'+esc(r[1])+'</b></div>').join('')+'</div>'
+   +'<div class="card" style="box-shadow:none;background:var(--bg)"><div class="h2">على الجهاز دلوقتي</div>'
+   +'<div class="mut">'+(cur?cur+' سجل موجود — هيتشال ويتحل محله بيانات الملف':'لا توجد بيانات — الملف هيتحمّل')
+   +'</div></div>'
+   +'<button class="btn sm" onclick="doXlsxImport(1)">⬇ استيراد وحفظ نسخة احتياطية أولاً</button>'
+   +'<button class="btn gh sm" onclick="doXlsxImport(0)">استيراد مباشرة (بدون نسخة)</button>'
+   +'<button class="btn gh sm" onclick="closeSheet();toast(\'تم الإلغاء\')">إلغاء</button>')
+ }).catch(function(e){toast('تعذر قراءة الملف — تأكد إنه ملف الإكسيل اللي صدّرته من التطبيق')})}
+function doXlsxImport(bk){const C=window._imp;if(!C){toast('لا يوجد ملف');return}
+ if(bk)exportData();
+ S=normalizeState(C);save();window._imp=null;closeSheet();go('home');render();
+ toast('تم استيراد البيانات من إكسيل')}
+
 function openSettings(){
  openSheet('الإعدادات والنسخ الاحتياطي',
  '<div class="card" style="box-shadow:none;background:var(--bg);margin:0 0 10px"><div class="h2">البيانات</div>'
  +'<button class="btn sm" onclick="exportData()">⬇ تنزيل نسخة احتياطية</button>'
  +'<button class="btn gh sm" onclick="exportXlsx()">⬇ تصدير إكسيل</button>'
+ +'<button class="btn gh sm" onclick="document.getElementById(\'xlf\').click()">⬆ استيراد إكسيل</button>'
+ +'<input id="xlf" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="xlsxImportAsk(this)">'
  +'<label class="f">استرجاع نسخة</label><input type="file" accept=".json,application/json" onchange="importData(this)">'
  +'<label class="f">مدة متابعة الحادثة (أيام)</label><input type="number" inputmode="numeric" value="'+incDays()+'" onchange="setIncDays(this.value)">'
  +'<div style="height:8px"></div><button class="btn gh sm" onclick="seedDemoAsk()">تحميل بيانات تجريبية (للمعاينة)</button>'

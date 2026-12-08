@@ -1,1 +1,23 @@
-{"name":"نظام إدارة الوحدة — مستشفى العربي","short_name":"إدارة الوحدة","description":"مراجعة نظم الإدارة، مؤشرات الأداء، إدارة الأداء، الحوادث والتحقيق، ونقطة متابعة واحدة","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#eef4f4","theme_color":"#0f5a5f","dir":"rtl","lang":"ar","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "id": "./",
+  "name": "نظام إدارة الوحدة — مستشفى العربي",
+  "short_name": "إدارة الوحدة",
+  "description": "مراجعة نظم الإدارة، مؤشرات الأداء، إدارة الأداء، الحوادث والتحقيق، ونقطة متابعة واحدة",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#eef4f4",
+  "theme_color": "#0f5a5f",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["productivity", "medical"],
+  "prefer_related_applications": false,
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
