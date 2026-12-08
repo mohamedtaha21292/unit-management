@@ -34,9 +34,10 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .sth .vo{margin-inline-start:auto;font-size:10px;font-weight:800;color:var(--pri);background:rgba(15,90,95,.10);border-radius:8px;padding:2px 8px}
 .sth .chv{font-size:10px;color:var(--mut)}
 .six{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:9px}
-.six1{background:var(--bg);border-radius:10px;padding:6px 1px;text-align:center;cursor:pointer;min-width:0}
+.six1{background:var(--bg);border-radius:10px;padding:6px 1px 7px;text-align:center;cursor:pointer;min-width:0}
 .six1 b{display:block;font-size:15px;font-weight:800;line-height:1.15}
-.six1 span{display:block;font-size:9px;color:var(--mut);line-height:1.2;margin-top:1px}
+.six1 span{display:block;font-size:8.5px;color:var(--mut);line-height:1.2;margin-top:1px}
+.six1 i{display:block;font-style:normal;font-size:7.5px;font-weight:800;line-height:1.15;margin-top:3px;opacity:.85;letter-spacing:0}
 .statbox .tiles{margin-top:10px;margin-bottom:10px}
 .statbox .stat{background:var(--bg);border-radius:12px;padding:10px 10px 6px}
 .statbox .stat .h2{margin-bottom:7px}
@@ -354,7 +355,7 @@ function render(){
  if(c.v==='audit'&&c.id==='new')F.audit=F.audit||{date:ymd(),auditor:'م. محمد طه',res:{},note:''};
 }
 function footer(){return '<div class="ft" dir="ltr"><b>Mr. Mohamed Taha</b><br>H.N - Endoscopy</div>'}
-function chip6(v,l,c,g){return '<div class="six1" onclick="go(\''+g+'\')"><b style="color:var(--'+c+')">'+v+'</b><span>'+l+'</span></div>'}
+function chip6(v,l,c,g,src,sc){return '<div class="six1" onclick="go(\''+g+'\')"><b style="color:var(--'+c+')">'+v+'</b><span>'+l+'</span><i style="color:'+sc+'">'+src+'</i></div>'}
 
 /* ================= HOME ================= */
 function viewHome(){
@@ -369,12 +370,12 @@ function viewHome(){
  +'<div style="flex:1"><div style="font-weight:800;font-size:13px">آخر مراجعة '+score(la)+'%</div>'
  +'<div class="sub" style="font-size:11px">'+fdate(la.date)+(badItems(la).length?' · '+badItems(la).length+' ملاحظة':' · بدون ملاحظات')+'</div></div></div>'):'');
  const chips=[];
- if(team.list.length)chips.push(chip6(team.avg+'%','تقييم الفريق',team.avg>=85?'ok':team.avg>=70?'pri':'bad','perf'));
- chips.push(chip6(incs.length,'حوادث مفتوحة',incs.length?'bad':'ok','inc'));
- if(incs.length)chips.push(chip6(oldest,'أقدم حادثة','warn','inc'));
- chips.push(chip6(b.late.length,'متأخر',b.late.length?'bad':'ok','follow'));
- chips.push(chip6(openAll,'مفتوح',openAll?'warn':'ok','follow'));
- chips.push(chip6(kbad,'تحت المستهدف',kbad?'bad':'ok','kpi'));
+ if(team.list.length)chips.push(chip6(team.avg+'%','تقييم الفريق',team.avg>=85?'ok':team.avg>=70?'pri':'bad','perf','الأداء','#6d28d9'));
+ chips.push(chip6(incs.length,'حوادث مفتوحة',incs.length?'bad':'ok','inc','الحوادث','#dc2626'));
+ if(incs.length)chips.push(chip6(oldest,'أقدم حادثة','warn','inc','الحوادث','#dc2626'));
+ chips.push(chip6(b.late.length,'متأخر',b.late.length?'bad':'ok','follow','المتابعة','#14707a'));
+ chips.push(chip6(openAll,'مفتوح',openAll?'warn':'ok','follow','المتابعة','#14707a'));
+ chips.push(chip6(kbad,'تحت المستهدف',kbad?'bad':'ok','kpi','المؤشرات','#b45309'));
  const statbox='<div class="card statbox">'
  +'<div class="sth"><span class="stt">حالة الوحدة <span class="e">UNIT STATUS</span></span><span class="vo">عرض فقط</span></div>'
  +srowHtml
@@ -617,7 +618,7 @@ function incNo(){const y=new Date().getFullYear();S.seq=(S.seq||1);return y+'-'+
 function nowHM(){const d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function incTitle(i){const t=(i.type||i.desc||'حادثة').trim();return t.length>64?t.slice(0,64)+'…':t}
 function viewInc(id){
- const H=secHead('Incident Reporting & Investigation','الإبلاغ عن الحوادث والتحقيق','سجّل الحدث والتاريخ والوقت، والباقي يُستكمل من صفحة الحادثة.');
+ const H=secHead('Incident Reporting & Investigation','الإبلاغ عن الحوادث والتحقيق','سجّل الحدث والتاريخ والوقت.');
  if(id==='new')return H+viewIncNew();
  if(id)return H+viewIncDetail(id);
  const list=S.incidents.slice().sort((a,b)=>(b.date||'')>(a.date||'')?1:-1);
@@ -654,40 +655,18 @@ function saveInc(){const I=F.inc||{};const txt=(I.desc||'').trim();
  toast('تم حفظ البلاغ #'+inc.no);go('inc')}
 function viewIncDetail(id){
  const i=S.incidents.find(x=>x.id===id);if(!i)return '<div class="card"><div class="empty">الحادثة غير موجودة</div></div>';
- const sv=SEVS.find(s=>s.k===i.sev)||null;const dd=ago(i.date)||0;
- const idx=ISTATUS.findIndex(s=>s.k===i.status);
- let h='<div class="card sev '+(sv?sv.k:'')+'" style="padding-inline-start:12px"><div class="h2" style="justify-content:space-between">'+esc(i.type||'حادثة')+' <span class="mut" dir="ltr">#'+esc(i.no||'')+'</span></div>'
- +'<div class="steps">'+ISTATUS.map((s,k)=>'<span class="'+(k<=idx?'on':'')+'"></span>').join('')+'</div>'
- +'<div class="meta" style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">'+(sv?'<span class="badge">'+sv.ar+'</span>':'')
- +'<span class="badge">'+fdate(i.date)+(i.time?' · '+i.time:'')+'</span><span class="badge '+(i.status==='closed'?'ok':dd>14?'bad':'warn')+'">'+(i.status==='closed'?'مغلقة بعد '+ago(i.closedAt||i.date)+' يوم':'مفتوحة '+dd+' يوم')+'</span></div>'
- +(i.desc?'<div class="sub" style="margin-top:10px">'+esc(i.desc)+'</div>':'')
- +(i.imm?'<div class="sub" style="margin-top:6px">⚡ إجراء فوري: '+esc(i.imm)+'</div>':'')+'</div>';
- h+='<div class="card"><div class="h2">حالة التحقيق</div><div class="chips">'+ISTATUS.map(s=>
-  '<button class="chip sm'+(i.status===s.k?' on':'')+'" onclick="setIncStatus(\''+i.id+'\',\''+s.k+'\')">'+s.ar+'</button>').join('')+'</div>'
- +'<label class="f">السبب الجذري</label><textarea onchange="F.cause=this.value" placeholder="ليه حصلت؟ (السبب الجذري)">'+esc(i.cause||'')+'</textarea>'
- +'<button class="btn gh sm" style="margin-top:8px" onclick="saveCause(\''+i.id+'\')">حفظ السبب الجذري</button></div>';
- const acts=S.actions.filter(a=>a.src==='inc'&&a.ref===i.id);
- h+='<div class="card"><div class="h2">الإجراءات التصحيحية</div>'
- +(acts.length?acts.map(a=>'<div class="item"><div class="tx">'+esc(a.title)+'<div class="meta">'+esc(a.owner||'')+' · '+(a.due?fshort(a.due):'')+'</div></div>'
-  +'<button class="btn ico '+(a.status==='done'?'ok':'gh')+'" onclick="doneAction(\''+a.id+'\')">'+(a.status==='done'?'✓ تم':'تم')+'</button></div>').join('')
-  :'<div class="mut">لا توجد إجراءات بعد.</div>')
- +'<label class="f">إجراء جديد</label><input id="act_t" placeholder="الإجراء المطلوب">'
- +'<div class="row" style="margin-top:6px"><input id="act_o" placeholder="المسؤول" value="'+esc(i.owner||'')+'"><input type="date" id="act_d" value="'+addDays(ymd(),7)+'"></div>'
- +'<button class="btn gh sm" style="margin-top:8px" onclick="addIncAction(\''+i.id+'\')">+ إضافة إجراء</button></div>';
- h+='<div class="row"><button class="btn ok" onclick="closeInc(\''+i.id+'\')">'+(i.status==='closed'?'إعادة فتح':'إغلاق الحادثة')+'</button>'
- +'<button class="btn gh" onclick="go(\'inc\')">رجوع</button></div>'
- +'<button class="btn gh sm" style="margin-top:10px" onclick="delInc(\''+i.id+'\')">مسح البلاغ</button>';
- return h}
-function setIncStatus(id,k){const i=S.incidents.find(x=>x.id===id);if(!i)return;i.status=k;if(k==='closed')i.closedAt=ymd();save();render()}
-function saveCause(id){const i=S.incidents.find(x=>x.id===id);if(!i)return;if(F.cause!=null)i.cause=F.cause;save();toast('تم حفظ السبب الجذري')}
-function addIncAction(id){const t=(document.getElementById('act_t').value||'').trim();if(!t){toast('أدخل الإجراء المطلوب');return}
- S.actions.push({id:uid('ac'),title:t,owner:(document.getElementById('act_o').value||'م. محمد طه'),due:document.getElementById('act_d').value||addDays(ymd(),7),src:'inc',ref:id,status:'open'});
- save();render();toast('تم إضافة الإجراء')}
-function closeInc(id){const i=S.incidents.find(x=>x.id===id);if(!i)return;
- if(i.status==='closed'){i.status='invest';i.closedAt='';save();render();return}
- const openA=S.actions.filter(a=>a.src==='inc'&&a.ref===id&&a.status!=='done');
- if(openA.length&&!confirm('يوجد '+openA.length+' إجراء مفتوح. هل تريد إغلاق الحادثة؟'))return;
- i.status='closed';i.closedAt=ymd();save();render();toast('تم إغلاق الحادثة')}
+ F.incE={id:id,desc:i.desc||'',imm:i.imm||'',date:i.date||ymd(),time:i.time||''};
+ const E=F.incE;
+ return '<div class="card"><div class="h2">حادثة <span class="mut" dir="ltr">#'+esc(i.no||'')+'</span></div>'
+ +'<label class="f">الحدث</label><textarea oninput="F.incE.desc=this.value">'+esc(E.desc)+'</textarea>'
+ +'<label class="f">الإجراء</label><textarea oninput="F.incE.imm=this.value" placeholder="اللي اتعمل">'+esc(E.imm)+'</textarea>'
+ +'<div class="row"><div><label class="f">التاريخ</label><input type="date" value="'+esc(E.date)+'" onchange="F.incE.date=this.value"></div>'
+ +'<div><label class="f">الوقت</label><input type="time" value="'+esc(E.time)+'" onchange="F.incE.time=this.value"></div></div>'
+ +'<button class="btn" style="margin-top:14px" onclick="saveIncEdit(\''+id+'\')">حفظ</button>'
+ +'<button class="btn gh sm" style="margin-top:10px" onclick="delInc(\''+id+'\')">مسح</button></div>'}
+function saveIncEdit(id){const i=S.incidents.find(x=>x.id===id);const E=F.incE;if(!i||!E||E.id!==id)return;
+ const t=(E.desc||'').trim();if(!t){toast('اكتب الحدث');return}
+ i.desc=t;i.imm=(E.imm||'').trim();i.date=E.date||i.date;i.time=E.time||'';save();F.incE=null;toast('تم حفظ التعديل');go('inc')}
 function delInc(id){confirmBox('مسح البلاغ؟ سيُحذف من السجل والمتابعة والتقارير.',()=>{S.incidents=S.incidents.filter(i=>i.id!==id);S.actions=S.actions.filter(a=>!(a.src==='inc'&&a.ref===id));save();go('inc');render()})}
 function doneAction(id){const a=S.actions.find(x=>x.id===id);if(!a)return;
  if(a.status==='done'){a.status='open';a.doneAt=''}else{a.status='done';a.doneAt=ymd()}
