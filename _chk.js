@@ -149,7 +149,7 @@ function viewHome(){
  const statbox='<div class="card statbox">'
  +'<div class="sth"><span class="stt">حالة الوحدة <span class="e">UNIT STATUS</span></span><span class="vo">عرض فقط</span></div>'
  +srowHtml
- +'<div class="six" style="grid-template-columns:repeat('+(chips.length<=4?chips.length:(window.innerWidth>=376?6:3))+',1fr)">'+chips.join('')+'</div>'
+ +'<div class="six" style="grid-template-columns:repeat('+(chips.length<=4?chips.length:(window.innerWidth>=376?Math.min(chips.length,6):3))+',1fr)">'+chips.join('')+'</div>'
  +'</div>';
  return statbox+'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'ابدأ جولة مراجعة','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
