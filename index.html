@@ -215,10 +215,6 @@ body.printing .dt{display:none}
 .tehd{display:flex;align-items:center;gap:8px}
 .tename{flex:1;min-width:0;text-align:right;background:none;border:0;padding:0;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--tx);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:7px}
-.terow{display:flex;align-items:center;gap:8px;margin-top:6px}
-.telbl{flex:none;width:78px;font-size:11px;color:var(--mut);text-align:right;line-height:1.2}
-.terow .dots{flex:1;display:flex;gap:6px}
-.terow .dots button{flex:1;min-width:0;height:34px;border-radius:10px;font-size:13px}
 .telab{display:block;text-align:center;min-width:0}
 .telab>span{display:block;font-size:9.5px;color:var(--mut);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tesel{width:100%;padding:8px 0;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--pri);font-family:inherit;font-size:14px;font-weight:800;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
@@ -633,8 +629,6 @@ function teamSet(i,k,v){const t=teamSheet(),n=staffNames()[i];if(!n)return;
  teamSeed(n);t.rows[n][k]=+v||0;t.msg='';
  const bb=teBadge(t.rows[n]),el=document.getElementById('tesc'+i);
  if(el){el.className='badge '+bb.c;el.textContent=bb.t}
- const box=document.querySelector('.tecard[data-i="'+i+'"] .dots[data-k="'+k+'"]');
- if(box)[].slice.call(box.children).forEach(function(b,ix){b.className=(ix+1===v)?'on':''});
  const m=document.getElementById('temsg');if(m)m.innerHTML=''}
 function teamPeriod(v){const t=teamSheet();t.period=(v||'').trim()||quarter();t.rows={};t.msg='';render()}
 function saveAllEvals(){
@@ -664,16 +658,17 @@ function viewPerf(id){
  if(!names.length)return h+'<div class="card"><div class="empty">لا يوجد زملاء في القائمة — أضف زميلاً.</div></div>'
   +'<button class="btn gh sm" onclick="addStaffAsk()">+ إضافة زميل</button>';
  names.forEach((n,i)=>{const r=teamSeed(n),bb=teBadge(r);
-  h+='<div class="tecard" data-i="'+i+'"><div class="tehd">'
+  h+='<div class="tecard"><div class="tehd">'
    +'<button class="tename" onclick="go(\'perf/'+encodeURIComponent(n)+'\')">'+esc(n)+'</button>'
    +'<span class="badge '+bb.c+'" id="tesc'+i+'">'+bb.t+'</span>'
    +'<button class="btn ico gh" title="مسح" onclick="delPerfName(\''+esc(n).replace(/'/g,'')+'\')">✕</button>'
-   +'</div>'
+   +'</div><div class="tegrid">'
    +DIMS.map(d=>{const v=+r[d.k]||0;
-     return '<div class="terow"><span class="telbl">'+d.ar+'</span><div class="dots" data-k="'+d.k+'">'
-      +[1,2,3,4,5].map(k=>'<button class="'+(v===k?'on':'')+'" onclick="teamSet('+i+',\''+d.k+'\','+k+')">'+k+'</button>').join('')
-      +'</div></div>'}).join('')
-   +'</div>'});
+     return '<label class="telab"><span>'+(DSHORT[d.k]||d.ar)+'</span><select class="tesel" onchange="teamSet('+i+',\''+d.k+'\',this.value)">'
+      +'<option value="0"'+(v?'':' selected')+'>–</option>'
+      +[1,2,3,4,5].map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+k+'</option>').join('')
+      +'</select></label>'}).join('')
+   +'</div></div>'});
  h+='<button class="btn gh sm" onclick="addStaffAsk()">+ إضافة زميل</button>';
  return h}
 function pickStaff(){
