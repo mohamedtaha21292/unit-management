@@ -1085,7 +1085,7 @@ async function downloadReportPDF(){
  try{
   const blob=await reportPdfBlob();
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='تقرير-الوحدة-'+ymd()+'.pdf';
+  a.download='unit-management-report-'+ymd()+'.pdf';
   document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
   toast('تم تنزيل ملف PDF')}
