@@ -19,7 +19,9 @@ let S=load(),F={},DEMO=false;
 
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!o)return JSON.parse(JSON.stringify(DEF));
- return Object.assign(JSON.parse(JSON.stringify(DEF)),o);}
+ const d=Object.assign(JSON.parse(JSON.stringify(DEF)),o);
+ if(d.audits&&d.audits.length)d.audits.forEach(a=>{if(a&&a.res)Object.keys(a.res).forEach(k=>{if(a.res[k]==='na')delete a.res[k]})});
+ return d;}
 function save(){try{localStorage.setItem(KEY+'_bak',localStorage.getItem(KEY)||'');localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ — مساحة المتصفح ممتلئة')}}
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 function ymd(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -221,16 +223,15 @@ function viewAuditNew(){
    h+='<div class="item"><div class="tx">'+esc(i.t)+'</div><div class="three">'
    +'<button id="b_'+i.k+'_ok" class="ok'+(r==='ok'?' on':'')+'" onclick="tap(\''+i.k+'\',\'ok\')">✓</button>'
    +'<button id="b_'+i.k+'_bad" class="bad'+(r==='bad'?' on':'')+'" onclick="tap(\''+i.k+'\',\'bad\')">×</button>'
-   +'<button id="b_'+i.k+'_na" class="na'+(r==='na'?' on':'')+'" onclick="tap(\''+i.k+'\',\'na\')">—</button>'
    +'</div></div>'});
   h+='</div>'});
  h+='<div class="card"><label class="f">ملاحظة عامة (اختياري)</label><textarea oninput="F.audit.note=this.value">'+esc(A.note||'')+'</textarea></div>';
  return h+'<div style="height:52px"></div>'}
 function tap(k,r){const A=F.audit;A.res[k]=(A.res[k]===r)?'':r;
- ['ok','bad','na'].forEach(t=>{const el=document.getElementById('b_'+k+'_'+t);if(el)el.classList.toggle('on',A.res[k]===t)});
+ ['ok','bad'].forEach(t=>{const el=document.getElementById('b_'+k+'_'+t);if(el)el.classList.toggle('on',A.res[k]===t)});
  auditBar()}
 function allOk(di){ITEMS.filter(i=>i.di===di).forEach(i=>{F.audit.res[i.k]='ok';
- ['ok','bad','na'].forEach(t=>{const el=document.getElementById('b_'+i.k+'_'+t);if(el)el.classList.toggle('on',t==='ok')})});auditBar()}
+ ['ok','bad'].forEach(t=>{const el=document.getElementById('b_'+i.k+'_'+t);if(el)el.classList.toggle('on',t==='ok')})});auditBar()}
 function clearSec(di){const A=F.audit;if(!A)return;const its=ITEMS.filter(i=>i.di===di);
  const marked=its.filter(i=>A.res[i.k]).length;
  if(!marked){toast('القسم ده مفيهوش علامات');return}
@@ -238,9 +239,9 @@ function clearSec(di){const A=F.audit;if(!A)return;const its=ITEMS.filter(i=>i.d
 function clearRound(){const A=F.audit;if(!A)return;
  if(!ITEMS.filter(i=>A.res[i.k]).length){toast('مفيش علامات في الجولة');return}
  confirmBox('مسح كل علامات الجولة؟ هتبدأ من جديد.',()=>{A.res={};render();auditBar();toast('تم مسح الجولة')})}
-function auditBar(){const A=F.audit;let ok=0,bad=0,na=0;
- ITEMS.forEach(i=>{const r=A.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++;else if(r==='na')na++});
- const sc=(ok+bad)?Math.round(ok*100/(ok+bad)):0;const done=ok+bad+na;
+function auditBar(){const A=F.audit;let ok=0,bad=0;
+ ITEMS.forEach(i=>{const r=A.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++});
+ const sc=(ok+bad)?Math.round(ok*100/(ok+bad)):0;const done=ok+bad;
  const f=document.getElementById('flt');
  f.innerHTML='<div style="display:flex;gap:8px;align-items:stretch"><button class="btn" onclick="saveAudit()">حفظ الجولة · <span dir="ltr">'+sc+'%</span> · <span dir="ltr">'+done+'/'+ITEMS.length+'</span></button><button class="btn gh" style="width:auto;padding:0 16px;font-size:13px;flex:none" onclick="clearRound()">مسح</button></div>';
  f.classList.add('on')}
@@ -264,8 +265,8 @@ function viewAuditDetail(id){
  +'<div style="flex:1"><div style="font-weight:800">جولة '+fdate(a.date)+'</div><div class="mut">'+esc(a.auditor||'')+' · '+badItems(a).length+' ملاحظة</div></div></div>'
  +domainBars(a)+(a.note?'<div class="sub" style="margin-top:10px">📝 '+esc(a.note)+'</div>':'')+'</div>';
  DOMAINS.forEach((d,di)=>{const its=ITEMS.filter(i=>i.di===di);
-  h+='<div class="card"><div class="h2">'+d.ar+'</div>'+its.map(i=>{const r=a.res[i.k]||'na';
-   const ic=r==='ok'?'<span style="color:var(--ok);font-weight:800">✓</span>':r==='bad'?'<span style="color:var(--bad);font-weight:800">×</span>':'<span class="mut">—</span>';
+  h+='<div class="card"><div class="h2">'+d.ar+'</div>'+its.map(i=>{const r=a.res[i.k]||'';
+   const ic=r==='ok'?'<span style="color:var(--ok);font-weight:800">✓</span>':r==='bad'?'<span style="color:var(--bad);font-weight:800">×</span>':'<span class="mut"></span>';
    return '<div class="item"><div class="tx">'+esc(i.t)+'</div>'+ic+'</div>'}).join('')+'</div>'});
  const acts=S.actions.filter(x=>x.src==='audit'&&x.ref===a.id);
  if(acts.length)h+='<div class="card"><div class="h2">إجراءات تصحيحية</div>'+acts.map(x=>
