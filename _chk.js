@@ -153,13 +153,12 @@ function viewHome(){
  chips.push(chip6(team.list.length?team.avg+'%':'—','تقييم الفريق',team.list.length?(team.avg>=85?'ok':team.avg>=70?'pri':'bad'):'mut','perf','الأداء','#6d28d9'));
  chips.push(chip6(incs.length,'حوادث مفتوحة',incs.length?'bad':'ok','inc','الحوادث','#dc2626'));
  chips.push(chip6(incs.length?oldest:'—','أقدم حادثة',incs.length?'warn':'mut','inc','الحوادث','#dc2626'));
- chips.push(chip6(b.late.length,'متأخر',b.late.length?'bad':'ok','follow','المتابعة','#14707a'));
- chips.push(chip6(openAll,'مفتوح',openAll?'warn':'ok','follow','المتابعة','#14707a'));
  chips.push(chip6(kbad,'تحت المستهدف',kbad?'bad':'ok','kpi','المؤشرات','#b45309'));
+ chips.push('<div class="six1" onclick="go(\'follow\')"><b style="color:var(--'+(b.late.length?'bad':(openAll?'warn':'ok'))+')">'+openAll+'</b><span>متابعة مفتوحة</span><i style="color:#14707a">المتابعة</i>'+(b.late.length?'<u>منها '+b.late.length+' متأخر</u>':'')+'</div>');
  const statbox='<div class="card statbox">'
  +'<div class="sth"><span class="stt">حالة الوحدة <span class="e">UNIT STATUS</span></span><span class="vo">عرض فقط</span></div>'
  +srowHtml
- +'<div class="six">'+chips.join('')+'</div>'
+ +'<div class="six'+(chips.length===5?' five':'')+'">'+chips.join('')+'</div>'
  +'</div>';
  return statbox+'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'ابدأ جولة مراجعة','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
