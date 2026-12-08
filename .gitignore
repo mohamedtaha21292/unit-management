@@ -1,6 +1,7 @@
 shots/
 *.mjs
 index.bak.html
+pre-compact.html
 *.png
 !logo.png
 !icon-192.png
