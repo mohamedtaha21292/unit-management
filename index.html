@@ -1014,9 +1014,87 @@ function printDoc(html){
  document.body.classList.add('printing');
  setTimeout(()=>{try{window.print()}catch(e){};setTimeout(()=>document.body.classList.remove('printing'),800)},80)}
 
+/* ================= PDF download ================= */
+function loadH2C(){return new Promise((res,rej)=>{
+ if(window.html2canvas)return res(window.html2canvas);
+ const s=document.createElement('script');s.src='vendor/html2canvas.min.js';
+ s.onload=function(){res(window.html2canvas)};s.onerror=function(){rej(new Error('مكتبة الرسم'))};
+ document.head.appendChild(s)})}
+function pdfHost(html){
+ const d=document.createElement('div');
+ d.style.cssText='position:fixed;left:-100000px;top:0;width:794px;background:#fff;direction:rtl;color:#17313a;font-family:Cairo,system-ui,Tahoma,sans-serif';
+ const vars={bg:'#eef4f4',card:'#fff',tx:'#17313a',mut:'#5f7780',pri:'#0f5a5f',pri2:'#14707a',bd:'#d5e3e4',ok:'#16a34a',warn:'#d97706',bad:'#dc2626'};
+ Object.keys(vars).forEach(function(k){d.style.setProperty('--'+k,vars[k])});
+ d.innerHTML=html;
+ d.querySelectorAll('.noprint').forEach(function(e){e.style.display='none'});
+ d.querySelectorAll('.printonly').forEach(function(e){e.style.display='block'});
+ d.querySelectorAll('.rscroll').forEach(function(e){e.style.overflow='visible'});
+ return d}
+function pdfCutY(ctx,y0,y1,W){
+ for(let y=y1-1;y>y0+120;y--){
+  const row=ctx.getImageData(0,y,W,1).data;let white=true;
+  for(let i=0;i<row.length;i+=4){if(row[i]<250||row[i+1]<250||row[i+2]<250){white=false;break}}
+  if(white)return y}
+ return y1}
+async function reportPdfBlob(){
+ await loadH2C();
+ const host=pdfHost(reportHTML());
+ document.body.appendChild(host);
+ let cv;
+ try{cv=await html2canvas(host,{scale:2,backgroundColor:'#fff',logging:false,windowWidth:794})}
+ finally{document.body.removeChild(host)}
+ const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,pageH=Math.round(W*297/210),pages=[];
+ let y=0;
+ while(y<H){
+  let cut=Math.min(H,y+pageH);
+  if(cut<H)cut=pdfCutY(ctx,y,cut,W);
+  const c=document.createElement('canvas');c.width=W;c.height=pageH;
+  const cc=c.getContext('2d');cc.fillStyle='#fff';cc.fillRect(0,0,W,pageH);
+  const h=Math.min(cut-y,pageH);
+  cc.drawImage(cv,0,y,W,h,0,0,W,h);
+  pages.push({b64:c.toDataURL('image/jpeg',0.92).split(',')[1],w:W,h:pageH});
+  y=cut}
+ return buildPdf(pages)}
+function b64u8(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function buildPdf(imgs){
+ const enc=new TextEncoder(),chunks=[];let len=0;
+ const put=function(x){const b=(typeof x==='string')?enc.encode(x):x;chunks.push(b);len+=b.length};
+ const offs=[],N=imgs.length;
+ const obj=function(n){offs[n]=len;put(n+' 0 obj\n')};
+ put('%PDF-1.4\n');
+ obj(1);put('<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+ obj(2);put('<</Type/Pages/Count '+N+'/Kids['+imgs.map(function(_,i){return (3+3*i)+' 0 R'}).join(' ')+']>>\nendobj\n');
+ imgs.forEach(function(im,i){
+  const pid=3+3*i,cid=pid+1,iid=pid+2;
+  obj(pid);put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 '+iid+' 0 R>>/ProcSet[/PDF/ImageC]>>/Contents '+cid+' 0 R>>\nendobj\n');
+  const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+  obj(cid);put('<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream\nendobj\n');
+  const bin=b64u8(im.b64);
+  obj(iid);put('<</Type/XObject/Subtype/Image/Width '+im.w+'/Height '+im.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+bin.length+'>>\nstream\n');
+  put(bin);put('\nendstream\nendobj\n')});
+ const xref=len,total=3+3*N;
+ let t='xref\n0 '+total+'\n0000000000 65535 f \n';
+ for(let i=1;i<total;i++)t+=String(offs[i]||0).padStart(10,'0')+' 00000 n \n';
+ put(t);
+ put('trailer\n<</Size '+total+'/Root 1 0 R>>\nstartxref\n'+xref+'\n%%EOF\n');
+ const out=new Uint8Array(len);let p=0;
+ chunks.forEach(function(c){out.set(c,p);p+=c.length});
+ return new Blob([out],{type:'application/pdf'})}
+async function downloadReportPDF(){
+ toast('جارٍ تجهيز ملف PDF…');
+ try{
+  const blob=await reportPdfBlob();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='تقرير-الوحدة-'+ymd()+'.pdf';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast('تم تنزيل ملف PDF')}
+ catch(e){toast('تعذر تجهيز PDF — استخدم زر الطباعة')}}
+
 function viewReport(){
  return '<div class="card" style="padding:11px 11px 14px;background:#fff">'+reportHTML()+'</div>'
- +'<button class="btn" onclick="printReport()">طباعة / حفظ PDF</button>'}
+ +'<button class="btn" onclick="downloadReportPDF()">⬇ تحميل PDF</button>'
+ +'<button class="btn gh sm" style="margin-top:8px" onclick="printReport()">طباعة</button>'}
 function printReport(){printDoc(reportHTML())}
 
 /* ================= settings / data ================= */
