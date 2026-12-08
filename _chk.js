@@ -308,7 +308,7 @@ function kpiBox(){
   +'<span style="font-size:13.5px;font-weight:600">'+r.ar+'</span>'
   +'<b style="font-size:15px;color:'+c+'">'+(r.unit==='%'?r.val.toFixed(1):num(r.val))+(r.unit==='%'?'%':'')+'</b></div>';
   if(r.dir==='up')h+='<div class="bar"><i style="width:'+(totalCases(v)?r.pct:0)+'%;background:'+c+'"></i></div>';
-  h+='<div class="mut">'+(r.dir==='up'?'الهدف ':'الحد الأقصى ')+r.tar+(r.unit==='%'?'%':' حالة')+(r.ok?' · ✓ مطابق':' · × يحتاج تصحيح')+'</div></div>'});
+  h+='<div class="mut">'+(r.dir==='up'?'الهدف ':'الحد الأقصى ')+r.tar+(r.unit==='%'?'%':' حالة')+''+'</div></div>'});
  h+='</div>';return h}
 function trendCard(){
  const months=[];const d=new Date();
@@ -714,13 +714,12 @@ function printReport(){printDoc(reportHTML())}
 function openSettings(){
  openSheet('الإعدادات والنسخ الاحتياطي',
  '<div class="card" style="box-shadow:none;background:var(--bg);margin:0 0 10px"><div class="h2">البيانات</div>'
- +'<div class="sub">البيانات محفوظة على هذا الجهاز فقط. يُنصح بعمل نسخة احتياطية دورياً.</div></div>'
  +'<button class="btn sm" onclick="exportData()">⬇ تنزيل نسخة احتياطية</button>'
  +'<label class="f">استرجاع نسخة</label><input type="file" accept=".json,application/json" onchange="importData(this)">'
  +'<label class="f">مدة متابعة الحادثة (أيام)</label><input type="number" inputmode="numeric" value="'+incDays()+'" onchange="setIncDays(this.value)">'
  +'<div style="height:8px"></div><button class="btn gh sm" onclick="seedDemoAsk()">تحميل بيانات تجريبية (للمعاينة)</button>'
  +'<button class="btn gh sm" style="color:var(--bad);border-color:var(--bad)" onclick="resetAsk()">مسح كل البيانات</button>'
- +'<div class="mut" style="margin-top:10px">نظام إدارة الوحدة · إصدار 1.0<br><span dir="ltr">Mr. Mohamed Taha · H.N - Endoscopy</span></div>')}
+ +'<div class="mut" style="margin-top:10px">إصدار 1.0</div>')}
 function exportData(){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='unit-management-'+ymd()+'.json';
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('تم تنزيل النسخة الاحتياطية')}
