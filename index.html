@@ -452,8 +452,8 @@ function viewAudit(id){
 function domainBars(a){
  return DOMAINS.map(d=>{const its=ITEMS.filter(i=>i.di===DOMAINS.indexOf(d));
   let ok=0,bad=0;its.forEach(i=>{const r=a.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++});
-  const p=(ok+bad)?Math.round(ok*100/(ok+bad)):0;const c=p>=85?'var(--ok)':p>=70?'var(--warn)':'var(--bad)';
-  return '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+d.ar+'</span><b style="color:'+c+'">'+p+'%</b></div><div class="bar"><i style="width:'+p+'%;background:'+c+'"></i></div></div>'}).join('')}
+  const ans=ok+bad;const p=ans?Math.round(ok*100/ans):0;const c=p>=85?'var(--ok)':p>=70?'var(--warn)':'var(--bad)';
+  return '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+d.ar+'</span><b style="color:'+(ans?c:'var(--mut)')+'">'+(ans?p+'%':'—')+'</b></div><div class="bar"><i style="width:'+(ans?p:0)+'%;background:'+c+'"></i></div></div>'}).join('')}
 function viewAuditNew(){
  if(!F.audit)F.audit={date:ymd(),auditor:'م. محمد طه',res:{},note:''};
  const A=F.audit;
