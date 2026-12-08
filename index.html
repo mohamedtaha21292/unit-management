@@ -395,9 +395,9 @@ function viewHome(){
  +'<div style="flex:1"><div style="font-weight:800;font-size:13px">آخر مراجعة '+score(la)+'%</div>'
  +'<div class="sub" style="font-size:11px">'+fdate(la.date)+(badItems(la).length?' · '+badItems(la).length+' ملاحظة':' · بدون ملاحظات')+'</div></div></div>'):'');
  const chips=[];
- if(team.list.length)chips.push(chip6(team.avg+'%','تقييم الفريق',team.avg>=85?'ok':team.avg>=70?'pri':'bad','perf','الأداء','#6d28d9'));
+ chips.push(chip6(team.list.length?team.avg+'%':'—','تقييم الفريق',team.list.length?(team.avg>=85?'ok':team.avg>=70?'pri':'bad'):'mut','perf','الأداء','#6d28d9'));
  chips.push(chip6(incs.length,'حوادث مفتوحة',incs.length?'bad':'ok','inc','الحوادث','#dc2626'));
- if(incs.length)chips.push(chip6(oldest,'أقدم حادثة','warn','inc','الحوادث','#dc2626'));
+ chips.push(chip6(incs.length?oldest:'—','أقدم حادثة',incs.length?'warn':'mut','inc','الحوادث','#dc2626'));
  chips.push(chip6(b.late.length,'متأخر',b.late.length?'bad':'ok','follow','المتابعة','#14707a'));
  chips.push(chip6(openAll,'مفتوح',openAll?'warn':'ok','follow','المتابعة','#14707a'));
  chips.push(chip6(kbad,'تحت المستهدف',kbad?'bad':'ok','kpi','المؤشرات','#b45309'));
