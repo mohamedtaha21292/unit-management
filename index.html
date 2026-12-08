@@ -33,9 +33,10 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .sth .stt{font-size:13.5px;font-weight:800;color:var(--pri);display:flex;align-items:center;gap:7px}
 .sth .vo{margin-inline-start:auto;font-size:10px;font-weight:800;color:var(--pri);background:rgba(15,90,95,.10);border-radius:8px;padding:2px 8px}
 .sth .chv{font-size:10px;color:var(--mut)}
-.sline{display:flex;gap:6px;margin-top:9px}
-.sline>span{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:6px 4px;font-size:11px;color:var(--mut);cursor:pointer;line-height:1.2}
-.sline b{display:block;font-size:16px;font-weight:800;color:var(--tx);margin-top:1px}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:9px}
+.six1{background:var(--bg);border-radius:10px;padding:6px 1px;text-align:center;cursor:pointer;min-width:0}
+.six1 b{display:block;font-size:15px;font-weight:800;line-height:1.15}
+.six1 span{display:block;font-size:9px;color:var(--mut);line-height:1.2;margin-top:1px}
 .statbox .tiles{margin-top:10px;margin-bottom:10px}
 .statbox .stat{background:var(--bg);border-radius:12px;padding:10px 10px 6px}
 .statbox .stat .h2{margin-bottom:7px}
@@ -353,12 +354,7 @@ function render(){
  if(c.v==='audit'&&c.id==='new')F.audit=F.audit||{date:ymd(),auditor:'م. محمد طه',res:{},note:''};
 }
 function footer(){return '<div class="ft" dir="ltr"><b>Mr. Mohamed Taha</b><br>H.N - Endoscopy</div>'}
-function toggleStat(){F.statOpen=!F.statOpen;render()}
-function miniBox(avg,openN,oldest,hasTeam){const m=[];
- if(hasTeam)m.push('<div onclick="go(\'perf\')">'+arw()+'<b>'+avg+'%</b><span>متوسط تقييم الفريق</span><span class="a2">قيّم الفريق</span></div>');
- m.push('<div onclick="go(\'inc\')">'+arw()+'<b>'+openN+'</b><span>حوادث مفتوحة</span><span class="a2">تابعها واقفلها</span></div>');
- if(openN)m.push('<div onclick="go(\'inc\')">'+arw()+'<b>'+oldest+'</b><span>أقدم حادثة مفتوحة (يوم)</span></div>');
- return '<div class="mini">'+m.join('')+'</div>'}
+function chip6(v,l,c,g){return '<div class="six1" onclick="go(\''+g+'\')"><b style="color:var(--'+c+')">'+v+'</b><span>'+l+'</span></div>'}
 
 /* ================= HOME ================= */
 function viewHome(){
@@ -369,24 +365,20 @@ function viewHome(){
  const kbad=lkCur?kpiRows(lkCur).filter(r=>!r.ok).length:0;
  const incs=openIncidents();
  const oldest=incs.length?Math.max.apply(null,incs.map(i=>ago(i.date))):0;
- const so=!!F.statOpen;
- const tiles='<div class="tiles">'
- +'<div class="tile '+(b.late.length?'bad':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+b.late.length+'</div><div class="l">متأخر عن موعده</div><div class="a">راجعه فوراً</div></div>'
- +'<div class="tile '+(openAll?'warn':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+openAll+'</div><div class="l">مفتوح للمتابعة</div><div class="a">راجعه واقفله</div></div>'
- +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')">'+arw()+'<div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div><div class="a">'+(lkCur?'راجع المؤشرات':'سجّل أرقام الشهر')+'</div></div>'
- +'</div>';
- const unitBody=''
-+(la?('<div class="srow"><div class="ring sm" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div>'
+ const srowHtml=(la?('<div class="srow"><div class="ring sm" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div>'
  +'<div style="flex:1"><div style="font-weight:800;font-size:13px">آخر مراجعة '+score(la)+'%</div>'
- +'<div class="sub" style="font-size:11px">'+fdate(la.date)+(badItems(la).length?' · '+badItems(la).length+' ملاحظة':' · بدون ملاحظات')+'</div></div></div>'):'')
- +miniBox(team.avg,incs.length,oldest,team.list.length);
- const sline='<div class="sline"><span onclick="go(\'follow\')">متأخر<b>'+b.late.length+'</b></span>'
-  +'<span onclick="go(\'follow\')">مفتوح<b>'+openAll+'</b></span>'
-  +'<span onclick="go(\'kpi\')">تحت المستهدف<b>'+kbad+'</b></span></div>';
+ +'<div class="sub" style="font-size:11px">'+fdate(la.date)+(badItems(la).length?' · '+badItems(la).length+' ملاحظة':' · بدون ملاحظات')+'</div></div></div>'):'');
+ const chips=[];
+ if(team.list.length)chips.push(chip6(team.avg+'%','تقييم الفريق',team.avg>=85?'ok':team.avg>=70?'pri':'bad','perf'));
+ chips.push(chip6(incs.length,'حوادث مفتوحة',incs.length?'bad':'ok','inc'));
+ if(incs.length)chips.push(chip6(oldest,'أقدم حادثة','warn','inc'));
+ chips.push(chip6(b.late.length,'متأخر',b.late.length?'bad':'ok','follow'));
+ chips.push(chip6(openAll,'مفتوح',openAll?'warn':'ok','follow'));
+ chips.push(chip6(kbad,'تحت المستهدف',kbad?'bad':'ok','kpi'));
  const statbox='<div class="card statbox">'
- +'<div class="sth" onclick="toggleStat()"><span class="stt">حالة الوحدة <span class="e">UNIT STATUS</span></span><span class="vo">عرض فقط</span><span class="chv">'+(so?'▲':'▼')+'</span></div>'
- +(so?'':sline)
- +(so?unitBody+'<div class="h2" style="margin-top:12px">ملخص الحالة <span class="e">STATUS</span></div>'+tiles:'')
+ +'<div class="sth"><span class="stt">حالة الوحدة <span class="e">UNIT STATUS</span></span><span class="vo">عرض فقط</span></div>'
+ +srowHtml
+ +'<div class="six" style="grid-template-columns:repeat('+(chips.length<=4?chips.length:(window.innerWidth>=376?6:3))+',1fr)">'+chips.join('')+'</div>'
  +'</div>';
  return statbox+'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'ابدأ جولة مراجعة','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
