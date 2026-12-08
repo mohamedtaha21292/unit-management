@@ -106,6 +106,7 @@ label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-w
 .badge.warn{background:rgba(217,119,6,.15);color:var(--warn)}
 .badge.bad{background:rgba(220,38,38,.13);color:var(--bad)}
 .badge.pri{background:rgba(15,90,95,.12);color:var(--pri)}
+.badge.cad{background:transparent;border:1px solid var(--bd);color:var(--mut);font-weight:800}
 .item{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-top:1px solid var(--bd)}
 .item:first-child{border-top:0}
 .item .tx{flex:1;min-width:0;font-size:14px;line-height:1.5}
@@ -295,14 +296,16 @@ function followItems(){
   out.push({id:i.id,kind:'inc',src:'inc',title:'حادثة: '+i.type+(i.desc?' — '+i.desc:''),owner:i.owner||'',due,raw:i,
    sub:'حادثة '+(SEVS.find(s=>s.k===i.sev)||{}).ar+' · مفتوحة '+(ago(i.date)||0)+' يوم'})});
  const la=lastAudit();
- const audDue=la?addDays(la.date,30):t;
- out.push({id:'audit',kind:'audit',src:'audit',title:la?'جولة مراجعة نظم الإدارة':'أول جولة مراجعة',owner:'م. محمد طه',due:audDue,
-  raw:la,sub:la?'آخر جولة '+fdate(la.date)+' · '+score(la)+'%':'لم تُسجل أي جولة بعد'});
+ const cm=ymd().slice(0,7);
+ if(!(la&&String(la.date||'').slice(0,7)===cm))
+  out.push({id:'audit',kind:'audit',src:'audit',cad:'monthly',title:la?'جولة مراجعة نظم الإدارة':'أول جولة مراجعة',owner:'م. محمد طه',due:eom(),
+   raw:la,sub:la?'آخر جولة '+fdate(la.date)+' · '+score(la)+'%':'لم تُسجل أي جولة بعد'});
  const lk=lastKpi();
- if(lk){const bad=kpiRows(lk).filter(r=>!r.ok);
-  bad.forEach(r=>out.push({id:'kpi'+r.k,kind:'kpi',src:'kpi',title:r.ar+' تحت المستهدف ('+fm(lk.m)+')',owner:'م. محمد طه',due:eom(),
+ const kpiThisMonth=!!(lk&&String(lk.m||'').slice(0,7)===cm);
+ if(kpiThisMonth){const bad=kpiRows(lk).filter(r=>!r.ok);
+  bad.forEach(r=>out.push({id:'kpi'+r.k,kind:'kpi',src:'kpi',cad:'monthly',title:r.ar+' تحت المستهدف ('+fm(lk.m)+')',owner:'م. محمد طه',due:eom(),
    raw:r,sub:'الحالي '+r.val.toFixed(r.unit==='%'?1:0)+r.unit+' · '+(r.dir==='up'?'الهدف ':'الحد الأقصى ')+r.tar+r.unit}));
- } else out.push({id:'kpi',kind:'kpi',src:'kpi',title:'تسجيل أرقام الشهر',owner:'م. محمد طه',due:addDays(t,0),raw:null,sub:'لا توجد أرقام مسجلة لهذا الشهر'});
+ } else out.push({id:'kpi',kind:'kpi',src:'kpi',cad:'monthly',title:'تسجيل أرقام الشهر',owner:'م. محمد طه',due:eom(),raw:null,sub:'لا توجد أرقام مسجلة لهذا الشهر'});
  const team=teamStats();
  if(team.low.length)out.push({id:'perf',kind:'perf',src:'perf',title:'خطة تحسين لـ '+team.low.map(p=>p.name).join(' و '),owner:'م. محمد طه',due:addDays(t,7),raw:null,
   sub:'تقييم أقل من 60% — يحتاج خطة ومتابعة'});
@@ -681,7 +684,7 @@ function followRow(o){
  else if(o.kind==='kpi')btn='<button class="btn ico gh" onclick="go(\'kpi\')">افتح</button>';
  else if(o.kind==='perf')btn='<button class="btn ico gh" onclick="go(\'perf\')">افتح</button>';
  return '<div class="item"><div class="tx"><b style="font-size:13.5px">'+esc(o.title)+'</b>'
- +'<div class="meta">'+srcBadge+(o.owner?'<span>👤 '+esc(o.owner)+'</span>':'')+'<span style="color:var(--'+dueC+')">'+dueTxt+'</span>'
+ +'<div class="meta">'+srcBadge+(o.cad==='monthly'?'<span class="badge cad">شهري</span>':'')+(o.owner?'<span>👤 '+esc(o.owner)+'</span>':'')+'<span style="color:var(--'+dueC+')">'+dueTxt+'</span>'
  +(o.due?'<span>'+fshort(o.due)+'</span>':'')+'</div>'
  +(o.sub?'<div class="mut" style="margin-top:2px">'+esc(o.sub)+'</div>':'')+'</div>'+btn+'</div>'}
 function viewFollow(){
