@@ -65,7 +65,15 @@ function saveIncType(){const el=document.getElementById('nt');const v=((el&&el.v
  S.cfg=S.cfg||{};const L=incTypes();if(L.indexOf(v)<0)L.push(v);S.cfg.incTypes=L;save();
  F.inc=F.inc||{date:ymd(),time:nowHM(),desc:'',type:''};F.inc.type=v;closeSheet();render();toast('تم إضافة النوع')}
 function lastKpi(){const m=kpiMonths();return m.length?S.kpis[m[m.length-1]]:null}
-function totalCases(v){v=v||{};return (+v.meda||0)+(+v.colon||0)+(+v.both||0)+(+v.ercp||0)}
+const PROC_BASE=[{k:'meda',ar:'معدة'},{k:'colon',ar:'قولون'},{k:'both',ar:'معدة وقولون'},{k:'ercp',ar:'ERCP'},{k:'lb',ar:'L.B'},{k:'bm',ar:'Bone marrow'},{k:'tee',ar:'TEE'},{k:'bronch',ar:'Bronchoscopy'}];
+function procList(){const ex=(S.cfg&&Array.isArray(S.cfg.kpiExtra))?S.cfg.kpiExtra:[];return PROC_BASE.concat(ex.map(e=>({k:e.k,ar:e.ar,extra:true})))}
+function extraProc(){return procList().slice(4)}
+function totalCases(v){v=v||{};return procList().reduce((a,p)=>a+(+v[p.k]||0),0)}
+function extraTable(TRfn,Tfn){const exs=extraProc();if(!exs.length)return '';let rows='';
+ kpiMonths().slice().reverse().slice(0,12).forEach(m=>{const v=S.kpis[m];if(!v)return;const vals=exs.map(p=>+v[p.k]||0);if(!vals.some(x=>x>0))return;
+  rows+=TRfn([fm(m)].concat(vals.map(x=>num(x))).concat(['<b>'+num(vals.reduce((a,b)=>a+b,0))+'</b>']))});
+ if(!rows)return '';
+ return '<div class="printonly" style="margin-top:8px"><div style="font-weight:800;font-size:10px;color:#0f5a5f;margin:0 0 3px">إجراءات أخرى</div>'+Tfn(['الشهر'].concat(exs.map(p=>p.ar)).concat(['الإجمالي']),rows)+'</div>'}
 function ktotText(){return 'إجمالي الحالات: '+num(totalCases(F.kpiVals||{}))}
 function kpiRows(v){const t=S.targets;const rows=[];
  const cases=totalCases(v),compl=+v.compl||0;
@@ -282,15 +290,13 @@ function viewKpi(){
  const months=kpiMonthList();
  const sel=(F.kpiM&&months.indexOf(F.kpiM)>=0)?F.kpiM:mk();
  const v=S.kpis[sel]||{m:sel};
- F.kpiVals=Object.assign({},v);
+ if(!F.kpiVals||F.kpiVM!==sel){F.kpiVals=Object.assign({m:sel},v);F.kpiVM=sel}
  let h=H+'<div class="card"><div class="h2">الشهر <span class="e">MONTH</span></div><div class="chips">'
  +months.map(m=>'<button class="chip sm'+(m===sel?' on':'')+'" onclick="setMonth(\''+m+'\')">'+fm(m)+'</button>').join('')+'</div></div>';
  h+='<div class="card"><div class="h2">أرقام الشهر <span class="e">MONTHLY FIGURES</span></div>'
- +'<div class="row"><div><label class="f">معدة</label><input type="number" inputmode="numeric" id="i_meda" value="'+(v.meda||'')+'" oninput="kpiSet(\'meda\',this.value)"></div>'
- +'<div><label class="f">قولون</label><input type="number" inputmode="numeric" id="i_colon" value="'+(v.colon||'')+'" oninput="kpiSet(\'colon\',this.value)"></div></div>'
- +'<div class="row"><div><label class="f">معدة وقولون</label><input type="number" inputmode="numeric" id="i_both" value="'+(v.both||'')+'" oninput="kpiSet(\'both\',this.value)"></div>'
- +'<div><label class="f">ERCP</label><input type="number" inputmode="numeric" id="i_ercp" value="'+(v.ercp||'')+'" oninput="kpiSet(\'ercp\',this.value)"></div></div>'
- +'<div class="mut" id="ktot" style="margin-top:10px;font-weight:800;color:var(--pri)">'+ktotText()+'</div>'
+ +'<div class="kpgrid">'+procList().map(p=>'<div><label class="f">'+esc(p.ar)+'</label><input type="number" inputmode="numeric" id="i_'+p.k+'" value="'+(v[p.k]==null||v[p.k]===''?'':v[p.k])+'" oninput="kpiSet(\''+p.k+'\',this.value)"></div>').join('')+'</div>'
+ +'<button class="btn gh sm" style="margin-top:8px" onclick="kpiTypeSheet()">+ إجراء آخر</button>'
+ +'<div class="mut" id="ktot" style="margin:14px 0 2px;font-weight:800;color:var(--pri)">'+ktotText()+'</div>'
  +'<label class="f">المضاعفات</label><div class="row"><div><input type="number" inputmode="numeric" id="i_compl" value="'+(v.compl==null||v.compl===''?'':v.compl)+'" oninput="kpiSet(\'compl\',this.value)"></div>'
  +'<button class="chip sm'+((String(v.compl)==='0')?' on':'')+'" id="noc" style="flex:none;white-space:nowrap;padding:0 14px" onclick="noCompl()">لا يوجد مضاعفات</button></div>'
  +'<button class="btn" style="margin-top:14px" onclick="saveKpi()">حفظ أرقام '+fm(sel)+'</button>'
@@ -329,6 +335,14 @@ function noCompl(){F.kpiVals.compl=0;var i=document.getElementById('i_compl');if
  var n=document.getElementById('noc');if(n)n.classList.add('on');
  var b=document.getElementById('kpibox');if(b)b.innerHTML=kpiBox();
  var t=document.getElementById('ktot');if(t)t.textContent=ktotText()}
+function kpiTypeSheet(){const ex=extraProc();
+ openSheet('إجراء آخر','<input id="pt" placeholder="اسم الإجراء"><div class="row" style="margin-top:10px"><button class="btn" onclick="saveKpiType()">حفظ</button><button class="btn gh" onclick="closeSheet()">إلغاء</button></div>'
+ +(ex.length?'<label class="f" style="margin-top:16px">الإجراءات المضافة</label>'+ex.map((p,k)=>'<div class="item"><div class="tx">'+esc(p.ar)+'</div><button class="btn ico gh" title="مسح" onclick="delKpiType('+k+')">✕</button></div>').join(''):''))}
+function saveKpiType(){const el=document.getElementById('pt');const t=(el&&el.value||'').trim();if(!t){toast('اكتب اسم الإجراء');return}
+ S.cfg=S.cfg||{};S.cfg.kpiExtra=Array.isArray(S.cfg.kpiExtra)?S.cfg.kpiExtra:[];
+ S.cfg.kpiExtra.push({k:'x'+Date.now().toString(36),ar:t});save();closeSheet();render();toast('تمت الإضافة')}
+function delKpiType(k){const L=(S.cfg.kpiExtra||[]).slice();const pr=L[k];if(!pr)return;
+ confirmBox('مسح إجراء «'+pr.ar+'»؟ الأرقام المسجلة له مش هتتحسب في الإجمالي.',()=>{L.splice(k,1);S.cfg.kpiExtra=L;save();closeSheet();render();toast('تم مسح الإجراء')})}
 function saveKpi(){const m=F.kpiM||mk();const v=Object.assign({m:m},F.kpiVals);v.m=m;
  if(!(totalCases(v)>0)){toast('أدخل أرقام الشهر أولاً');return}
  S.kpis[m]=v;save();toast('تم حفظ أرقام '+fm(m));render()}
@@ -525,7 +539,8 @@ function reportHTML(){
  if(rowsF){
   const t=S.targets;
   kp='<div class="noprint">'+T(['الشهر','الإجمالي','مضاعفات','المعدل','الحالة'],rowsS,320)+'</div>'
-   +'<div class="printonly">'+T(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>';
+   +'<div class="printonly">'+T(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>'
+   +extraTable(TR,T);
  }
  h+=sec('1','مؤشرات الأداء','KEY PERFORMANCE INDICATORS',C.blue,kp,'لا توجد أرقام شهرية مسجلة بعد.');
 
@@ -659,7 +674,7 @@ function pubHTML(){
  });
  h+=rSec('1','مؤشرات الأداء','KEY PERFORMANCE INDICATORS',RC.blue,
   rowsF?'<div class="noprint">'+rT(['الشهر','الإجمالي','مضاعفات','المعدل','الحالة'],rowsS,320)+'</div>'
-   +'<div class="printonly">'+rT(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>':'','لا توجد أرقام شهرية مسجلة.');
+   +'<div class="printonly">'+rT(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>'+extraTable(rTR,rT):'','لا توجد أرقام شهرية مسجلة.');
 
  let au='';
  S.audits.slice().sort((x,y)=>y.date<x.date?-1:1).slice(0,12).forEach(a=>{const s=score(a),bd=badItems(a).length;
