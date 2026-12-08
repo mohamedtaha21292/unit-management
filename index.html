@@ -842,7 +842,7 @@ function staffHTML(){
 function viewStaff(){
  return '<div class="card" style="padding:11px 11px 14px;background:#fff">'+staffHTML()+'</div>'
  +'<button class="btn" onclick="printStaff()">طباعة / حفظ PDF</button>'
- +'<div class="mut" style="text-align:center;margin-top:8px;line-height:1.6">من نافذة الطباعة اختر «حفظ كـ PDF». التقرير فيه أسماء الزملاء وتقييماتهم — للاستخدام الداخلي فقط.</div>'}
+ +'<div class="mut" style="text-align:center;margin-top:8px;font-size:11px">تقرير داخلي — فيه أسماء الزملاء وتقييماتهم</div>'}
 function printStaff(){printDoc(staffHTML())}
 
 /* ---------- external (names-free) report ---------- */
@@ -906,8 +906,7 @@ function pubHTML(){
 }
 function viewPub(){
  return '<div class="card" style="padding:11px 11px 14px;background:#fff">'+pubHTML()+'</div>'
- +'<button class="btn" onclick="printPub()">طباعة / حفظ PDF</button>'
- +'<div class="mut" style="text-align:center;margin-top:8px;line-height:1.6">نسخة بلا أسماء: أرقام ومؤشرات فقط، بدون أسماء زملاء أو درجات فردية أو تفاصيل حوادث — مناسبة للإرسال خارج الوحدة.</div>'}
+ +'<button class="btn" onclick="printPub()">طباعة / حفظ PDF</button>'}
 function printPub(){printDoc(pubHTML())}
 
 function printDoc(html){
@@ -919,9 +918,7 @@ function printDoc(html){
 
 function viewReport(){
  return '<div class="card" style="padding:11px 11px 14px;background:#fff">'+reportHTML()+'</div>'
- +'<div class="mut" style="margin:2px 4px 10px;line-height:1.6;text-align:center">بعض الجداول أوسع من الشاشة — اسحبها أفقياً. ملف PDF فيه كل الأعمدة.</div>'
- +'<button class="btn" onclick="printReport()">طباعة / حفظ PDF</button>'
- +'<div class="mut" style="text-align:center;margin-top:8px;line-height:1.6">من نافذة الطباعة اختر «حفظ كـ PDF» ليُحفظ التقرير على جهازك.</div>'}
+ +'<button class="btn" onclick="printReport()">طباعة / حفظ PDF</button>'}
 function printReport(){printDoc(reportHTML())}
 
 /* ================= settings / data ================= */
