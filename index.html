@@ -669,7 +669,7 @@ function doneAction(id){const a=S.actions.find(x=>x.id===id);if(!a)return;
 /* ================= 5) FOLLOW-UP ================= */
 function followRow(o){
  const srcBadge={act:'<span class="badge pri">إجراء</span>',inc:'<span class="badge bad">حادثة</span>',audit:'<span class="badge pri">مراجعة</span>',kpi:'<span class="badge warn">مؤشر</span>',perf:'<span class="badge warn">أداء</span>'}[o.kind]||'';
- const dueTxt=o.days==null?'بدون تاريخ':o.days<0?'متأخر '+Math.abs(o.days)+' يوم':o.days===0?'مستحق اليوم':'متبقٍ '+o.days+' يوم';
+ const dueTxt=o.days==null?'بدون تاريخ':o.days<0?'متأخر '+Math.abs(o.days)+' يوم':o.days===0?'مستحق اليوم':'يتبقى '+o.days+' يوم';
  const dueC=o.days==null?'mut':o.days<0?'bad':o.days<=7?'warn':'ok';
  let btn='';
  if(o.kind==='act')btn='<button class="btn ico gh" onclick="doneAction(\''+o.id+'\')">تم</button>';
