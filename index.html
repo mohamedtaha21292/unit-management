@@ -851,7 +851,7 @@ function pubHTML(){
  const openI=openIncidents();
  const c={ex:0,gd:0,mid:0,low:0};
  team.list.forEach(p=>{if(p.sc>=85)c.ex++;else if(p.sc>=70)c.gd++;else if(p.sc>=60)c.mid++;else c.low++});
- let h=rHead('تقرير إدارة الوحدة','نسخة خارجية · مستشفى العربي — وحدة المناظير · '+fdate(ymd()),'UNIT MANAGEMENT · SUMMARY REPORT');
+ let h=rHead('تقرير إدارة الوحدة','مستشفى العربي — وحدة المناظير · نسخة خارجية','UNIT MANAGEMENT · SUMMARY REPORT');
  h+='<div style="margin-top:7px;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:6px 8px;font-size:9.5px;color:#9a3412;font-weight:700">نسخة مجمّعة بلا أسماء: لا تحتوي أسماء زملاء ولا درجات فردية ولا تفاصيل حوادث — للمشاركة خارج الوحدة.</div>';
  h+='<div class="rsum" style="display:flex;gap:6px;margin-top:8px">'
   +rBox(la?score(la)+'%':'—','آخر مراجعة',RC.pri)
