@@ -227,12 +227,13 @@ body.printing .dt{display:none}
 const KEY='ums_v1';
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DOMAINS=[
- {k:'doc',ar:'التوثيق',en:'Documentation',items:['موافقة المريض موقعة قبل الإجراء','تقرير الإجراء مكتمل (النتيجة والتوصيات)','Time-out موثق قبل البدء','التحقق من هوية المريض موثق']},
- {k:'inf',ar:'مكافحة العدوى',en:'Infection Control',items:['نظافة اليدين قبل وبعد كل حالة','سجل إعادة معالجة المناظير محدث','أدوات الحماية الشخصية متاحة ومستخدمة','فصل المخلفات حسب التصنيف']},
- {k:'pat',ar:'سلامة المريض',en:'Patient Safety',items:['قائمة التحقق قبل الإجراء مكتملة','مراقبة العلامات الحيوية أثناء التهدئة','عربة الطوارئ مغلقة ومكتملة','إجراءات الوقاية من السقوط مطبقة']},
- {k:'eqp',ar:'المعدات والأدوية',en:'Equipment & Medication',items:['فحص تشغيل الأجهزة قبل الاستخدام','أدوية الطوارئ صالحة وغير منتهية','قطع الغيار والمستلزمات متوفرة','توثيق الأعطال والإبلاغ عنها']},
- {k:'mgt',ar:'إدارة الوحدة',en:'Unit Management',items:['تغطية الفريق والجدول محدث','تسليم الوردية موثق','مؤشرات الأداء الشهرية مراجعة','سجل الحوادث مراجع ولا يوجد بلاغ غير مسجل']}
+ {k:'doc',ar:'التوثيق',en:'Documentation',items:['موافقة المريض على إقرار المنظار','اكتمال تقرير الإجراء بالنتيجة والتوصيات','توثيق Time-out قبل البدء','التأكيد من هوية المريض والرقم الطبي']},
+ {k:'inf',ar:'مكافحة العدوى',en:'Infection Control',items:['الالتزام بنظافة اليدين قبل وبعد الحالة','تحديث سجل إعادة معالجة المناظير','توفر أدوات الحماية الشخصية واستخدامها','فصل المخلفات وفق التصنيف']},
+ {k:'pat',ar:'سلامة المريض',en:'Patient Safety',items:['اكتمال قائمة التحقق قبل الإجراء','مراقبة العلامات الحيوية أثناء التهدئة','جاهزية عربة الطوارئ واكتمال محتوياتها','تطبيق إجراءات الوقاية من السقوط']},
+ {k:'eqp',ar:'المعدات والأدوية',en:'Equipment & Medication',items:['فحص تشغيل الأجهزة قبل الاستخدام','صلاحية أدوية الطوارئ','توفر قطع الغيار والمستلزمات','توثيق الأعطال والإبلاغ عنها']},
+ {k:'mgt',ar:'إدارة الوحدة',en:'Unit Management',items:['تحديث جدول العمل وتغطية الفريق','توثيق تسليم الوردية','مراجعة مؤشرات الأداء الشهرية','مراجعة سجل الحوادث واكتمال البلاغات']}
 ];
+
 const ITEMS=[];DOMAINS.forEach((d,di)=>d.items.forEach((t,ii)=>ITEMS.push({k:d.k+ii,di,ii,t,ar:d.ar})));
 const INC_TYPES=['سقوط مريض','خطأ دوائي','عطل جهاز','إصابة وخز إبرة','شكوى مريض','خطأ عينة أو تحضير','عدوى مرتبطة بالإجراء','تلف معدة أو نطاق','أخرى'];
 const SEVS=[{k:'low',ar:'منخفضة',c:'var(--ok)'},{k:'mid',ar:'متوسطة',c:'var(--warn)'},{k:'high',ar:'عالية',c:'var(--bad)'},{k:'crit',ar:'حرجة',c:'#7f1d1d'}];
@@ -364,11 +365,10 @@ function viewHome(){
 +'<div class="stile wide b5" onclick="go(\'follow\')">'
  +'<div class="top"><div class="sic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l-1 3 1 3H4zM4 4v17M14.5 13.5h5M14.5 17.5h5"/></svg></div>'
  +'<div><div class="st1">نقطة المتابعة</div><div class="st2">FOLLOW-UP</div></div></div>'
- +'<div class="st3" style="margin-top:8px">كل حاجة لسه مفتوحة في قائمة واحدة: حوادث، إجراءات تصحيحية بمسؤول ومدة، مراجعات مستحقة، ومؤشرات تحت المستهدف.</div>'
  +'<div class="badges"><span class="badge bad">متأخر '+b.late.length+'</span><span class="badge warn">هذا الأسبوع '+b.week.length+'</span><span class="badge pri">لاحقاً '+b.later.length+'</span></div>'
  +'</div>'
 }
-function secHead(en,ar,sd){return '<div class="sechd"><div class="e">'+en+'</div><div class="a">'+ar+'</div>'+(sd?'<div class="sd">'+sd+'</div>':'')+'</div>'}
+function secHead(en,ar){return '<div class="sechd"><div class="e">'+en+'</div><div class="a">'+ar+'</div></div>'}
 function sec(r,cls,t1,t2,t3,path){
  return '<div class="stile '+cls+'" onclick="go(\''+r+'\')"><div class="sic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></div>'
  +'<div class="st1">'+t1+'</div><div class="st2">'+t2+'</div><div class="st3">'+t3+'</div></div>'}
@@ -390,7 +390,7 @@ function viewAudit(id){
  const list=S.audits.slice().sort((a,b)=>b.date<a.date?-1:1);
  const la=list[0];
  let h=H+'<button class="btn" style="margin-bottom:12px" onclick="go(\'audit/new\')">+ جولة مراجعة جديدة</button>';
- if(!list.length)return h+'<div class="card"><div class="empty">لسه مفيش جولات مراجعة.<br>ابدأ جولة: ٢٠ بند على ٥ محاور، بضغطة واحدة لكل بند.</div></div>';
+ if(!list.length)return h+'<div class="card"><div class="empty">لا توجد جولات مراجعة.</div></div>';
  h+='<div class="card"><div class="h2">آخر جولة <span class="e">LAST ROUND</span></div><div style="display:flex;gap:14px;align-items:center">'
  +'<div class="ring" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div><div style="flex:1">'
  +'<div style="font-weight:800">'+fdate(la.date)+'</div><div class="mut">'+esc(la.auditor||'')+' · '+(badItems(la).length+' ملاحظة')+'</div></div></div>'
@@ -446,8 +446,8 @@ function saveAudit(){const A=F.audit;let ok=0,bad=0;
  save();F.audit=null;document.getElementById('flt').classList.remove('on');
  openSheet('تم حفظ الجولة',(findings.length
   ?'<div class="card" style="background:var(--bg);box-shadow:none"><div style="font-size:26px;font-weight:800;color:var(--pri);text-align:center">'+score(a)+'%</div><div class="mut" style="text-align:center">نتيجة الجولة</div></div>'
-   +'<p class="sub">'+findings.length+' ملاحظة اتحولت لإجراءات تصحيحية في المتابعة، مدة أسبوع والمفروض تظبط المسؤول.</p>'
-  :'<p class="sub">مفيش ملاحظات في الجولة دي. نتيجة '+score(a)+'%.</p>')
+   +'<p class="sub">'+findings.length+' ملاحظة تم تحويلها إلى إجراءات تصحيحية في المتابعة، مدتها أسبوع.</p>'
+  :'<p class="sub">لا توجد ملاحظات في هذه الجولة. النتيجة '+score(a)+'%.</p>')
   +'<button class="btn" onclick="closeSheet();go(\'follow\')">افتح المتابعة</button><button class="btn gh sm" style="margin-top:8px" onclick="closeSheet();go(\'audit\')">رجوع للمراجعة</button>');
  go('audit')}
 function viewAuditDetail(id){
@@ -465,7 +465,7 @@ function viewAuditDetail(id){
   +'<span class="badge '+(x.status==='done'?'ok':'bad')+'">'+(x.status==='done'?'تم':'مفتوح')+'</span></div>').join('')+'</div>';
  h+='<button class="btn gh sm" onclick="delAudit(\''+a.id+'\')">حذف الجولة</button><button class="btn gh sm" onclick="go(\'audit\')">رجوع</button>';
  return h}
-function delAudit(id){confirmBox('حذف الجولة؟ الإجراءات المرتبطة بها هتفضل في المتابعة.',()=>{S.audits=S.audits.filter(a=>a.id!==id);save();go('audit');render()})}
+function delAudit(id){confirmBox('حذف الجولة؟ ستبقى الإجراءات المرتبطة بها في المتابعة.',()=>{S.audits=S.audits.filter(a=>a.id!==id);save();go('audit');render()})}
 
 /* ================= 2) KPI ================= */
 function viewKpi(){
@@ -486,7 +486,7 @@ function viewKpi(){
  +'<label class="f">المضاعفات</label><div class="row"><div><input type="number" inputmode="numeric" id="i_compl" value="'+(v.compl==null||v.compl===''?'':v.compl)+'" oninput="kpiSet(\'compl\',this.value)"></div>'
  +'<button class="chip sm'+((String(v.compl)==='0')?' on':'')+'" id="noc" style="flex:none;white-space:nowrap;padding:0 14px" onclick="noCompl()">لا يوجد مضاعفات</button></div>'
  +'<button class="btn" style="margin-top:14px" onclick="saveKpi()">حفظ أرقام '+fm(sel)+'</button>'
- +'<div class="mut" style="text-align:center;margin-top:8px">أرقام الوحدة فقط — بدون أي بيانات مرضى</div></div>';
+ +'</div>';
  h+='<div id="kpibox">'+kpiBox()+'</div>';
  h+=trendCard();
  h+='<button class="btn gh sm" onclick="targetsSheet()">تعديل المستهدفات</button>';
@@ -494,7 +494,7 @@ function viewKpi(){
 function kpiBox(){
  const v=F.kpiVals||{};const rows=kpiRows(v);
  let h='<div class="card"><div class="h2">مؤشرات '+fm(F.kpiM||mk())+' <span class="e">VS TARGET</span></div>';
- if(!totalCases(v))h+='<div class="empty">سجّل أرقام الشهر فوق وهتظهر المؤشرات هنا.</div>';
+ if(!totalCases(v))h+='<div class="empty">لا توجد مؤشرات لهذا الشهر.</div>';
  rows.forEach(r=>{const c=r.ok?'var(--ok)':'var(--bad)';
   h+='<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline">'
   +'<span style="font-size:13.5px;font-weight:600">'+r.ar+'</span>'
@@ -521,7 +521,7 @@ function noCompl(){F.kpiVals.compl=0;var i=document.getElementById('i_compl');if
  var b=document.getElementById('kpibox');if(b)b.innerHTML=kpiBox();
  var t=document.getElementById('ktot');if(t)t.textContent=ktotText()}
 function saveKpi(){const m=F.kpiM||mk();const v=Object.assign({m:m},F.kpiVals);v.m=m;
- if(!(totalCases(v)>0)){toast('اكتب أرقام الشهر الأول');return}
+ if(!(totalCases(v)>0)){toast('أدخل أرقام الشهر أولاً');return}
  S.kpis[m]=v;save();toast('تم حفظ أرقام '+fm(m));render()}
 function targetsSheet(){
  openSheet('المستهدفات الشهرية','<label class="f">إجمالي الحالات (شهرياً)</label><input type="number" id="t_cases" value="'+S.targets.cases+'">'
@@ -537,7 +537,7 @@ function viewPerf(id){
  if(id)return H+viewPerfEval(decodeURIComponent(id));
  const team=teamStats(),names=staffNames();
  let h=H+'<div class="card"><div class="h2">فريق الوحدة <span class="e">TEAM PERFORMANCE</span></div>';
- if(!team.list.length)h+='<div class="empty">لسه مفيش تقييمات.<br>اضغط «تقييم جديد» واختار الزميل — ٥ معايير بضغطة.</div>';
+ if(!team.list.length)h+='<div class="empty">لا توجد تقييمات.</div>';
  else{
   h+='<div style="display:flex;gap:12px;align-items:center"><div class="ring" style="--p:'+team.avg+'%"><i>'+team.avg+'</i></div>'
   +'<div style="flex:1"><div style="font-weight:800">متوسط الفريق '+team.avg+'%</div><div class="mut">'+team.list.length+' زميل مقيّم · '+team.low.length+' يحتاج خطة تحسين</div></div></div>';
@@ -549,13 +549,13 @@ function viewPerf(id){
  const low=team.low;
  if(low.length)h+='<div class="card" style="border-inline-start:5px solid var(--bad)"><div class="h2">يحتاج خطة تحسين</div>'
   +low.map(p=>'<div class="item"><div class="tx">'+esc(p.name)+'<div class="meta">'+p.sc+'% — أقل من 60%</div></div><span class="badge bad">متابعة</span></div>').join('')
-  +'<div class="sub" style="margin-top:8px">الخطة بتظهر أوتوماتيك في نقطة المتابعة.</div></div>';
+  +'</div>';
  return h}
 function pickStaff(){
  const names=staffNames();
- openSheet('اختار الزميل','<div class="chips">'+names.map(n=>'<button class="chip" onclick="closeSheet();go(\'perf/'+encodeURIComponent(n)+'\')">'+esc(n)+'</button>').join('')
+ openSheet('اختيار الزميل','<div class="chips">'+names.map(n=>'<button class="chip" onclick="closeSheet();go(\'perf/'+encodeURIComponent(n)+'\')">'+esc(n)+'</button>').join('')
  +'</div><label class="f">أو اكتب اسم جديد</label><div class="row"><input id="news" placeholder="اسم الزميل"><button class="btn ico" style="width:auto" onclick="addStaffName()">إضافة</button></div>'
- +'<div class="mut" style="margin-top:10px">الأسماء بتتقرأ من Staff Profile لو موجود على نفس المتصفح، وأي اسم تضيفه هنا يفضل في التقييم فقط.</div>')}
+ )}
 function addStaffName(){const v=(document.getElementById('news').value||'').trim();if(!v)return;
  if(!S.extraStaff.includes(v))S.extraStaff.push(v);save();closeSheet();go('perf/'+encodeURIComponent(v))}
 function viewPerfEval(name){
@@ -579,7 +579,7 @@ function viewPerfEval(name){
  return h}
 function evSet(k,n){F.ev.s[k]=n;render()}
 function saveEval(){const E=F.ev;const missing=DIMS.filter(d=>!E.s[d.k]);
- if(missing.length){toast('قيّم كل المعايير الخمسة');return}
+ if(missing.length){toast('يجب تقييم المعايير الخمسة');return}
  S.perf.push({id:uid('pf'),name:E.name,period:E.period||quarter(),s:Object.assign({},E.s),note:E.note||'',date:ymd()});
  save();F.ev=null;toast('تم حفظ تقييم '+E.name);go('perf')}
 
@@ -595,7 +595,7 @@ function viewInc(id){
  +'<div class="tile"><div class="n">'+list.filter(i=>i.status==='closed').length+'</div><div class="l">مغلقة</div></div>'
  +'<div class="tile"><div class="n">'+list.length+'</div><div class="l">إجمالي البلاغات</div></div></div>';
  h+='<button class="btn" style="margin-bottom:12px" onclick="go(\'inc/new\')">+ بلاغ حادثة جديد</button>';
- if(!list.length)return h+'<div class="card"><div class="empty">لا توجد بلاغات.<br>سجّل الحادثة في ثوانٍ: النوع، الخطورة، والوصف — والتحقيق يكمّل بعدها.</div></div>';
+ if(!list.length)return h+'<div class="card"><div class="empty">لا توجد بلاغات.</div></div>';
  h+='<div class="card"><div class="h2">البلاغات <span class="e">INCIDENT LOG</span></div>'+list.map(i=>{
   const sv=SEVS.find(s=>s.k===i.sev)||SEVS[0];const st=ISTATUS.find(s=>s.k===i.status)||ISTATUS[0];
   const dd=ago(i.date)||0;const late=i.status!=='closed'&&dd>14;
@@ -613,16 +613,16 @@ function viewIncNew(){
  +'<label class="f">الخطورة</label><div class="chips">'+SEVS.map(s=>'<button class="chip sm'+(I.sev===s.k?' on':'')+'" onclick="F.inc.sev=\''+s.k+'\';render()">'+s.ar+'</button>').join('')+'</div>'
  +'<div class="row"><div><label class="f">التاريخ</label><input type="date" value="'+I.date+'" onchange="F.inc.date=this.value"></div>'
  +'<div><label class="f">المسؤول عن التحقيق</label><input value="'+esc(I.owner)+'" placeholder="م. محمد طه" oninput="F.inc.owner=this.value"></div></div>'
- +'<label class="f">وصف مختصر (بدون أسماء مرضى)</label><textarea oninput="F.inc.desc=this.value" placeholder="إيه اللي حصل وامتى وفي أي غرفة">'+esc(I.desc)+'</textarea>'
+ +'<label class="f">وصف مختصر (بدون أسماء مرضى)</label><textarea oninput="F.inc.desc=this.value" placeholder="وصف مختصر للحادثة والوقت والمكان">'+esc(I.desc)+'</textarea>'
  +'<label class="f">الإجراء الفوري اللي اتاخد</label><textarea oninput="F.inc.imm=this.value" placeholder="مثال: تم إبلاغ الطبيب المعالج ومراجعة المريض">'+esc(I.imm)+'</textarea>'
  +'<button class="btn" style="margin-top:14px" onclick="saveInc()">حفظ البلاغ</button></div>';
  return h}
 function saveInc(){const I=F.inc;
- if(!I.type){toast('اختار نوع الحادثة');return}
+ if(!I.type){toast('اختر نوع الحادثة');return}
  const inc={id:uid('in'),no:incNo(),date:I.date||ymd(),type:I.type,sev:I.sev,desc:I.desc||'',imm:I.imm||'',
   owner:I.owner||'م. محمد طه',status:'open',cause:'',actions:[],closedAt:''};
  S.seq=(S.seq||1)+1;S.incidents.push(inc);save();F.inc=null;
- openSheet('تم حفظ البلاغ','<p class="sub">رقم البلاغ #'+inc.no+'. التحقيق والسبب الجذري والإجراءات من صفحة الحادثة، وكل حاجة لسه مفتوحة بتظهر في المتابعة.</p>'
+ openSheet('تم حفظ البلاغ','<p class="sub">رقم البلاغ #'+inc.no+'. يُستكمل التحقيق والسبب الجذري والإجراءات من صفحة الحادثة.</p>'
  +'<button class="btn" onclick="closeSheet();go(\'inc/'+inc.id+'\')">افتح الحادثة</button>');
  go('inc/'+inc.id)}
 function viewIncDetail(id){
@@ -653,15 +653,15 @@ function viewIncDetail(id){
  return h}
 function setIncStatus(id,k){const i=S.incidents.find(x=>x.id===id);if(!i)return;i.status=k;if(k==='closed')i.closedAt=ymd();save();render()}
 function saveCause(id){const i=S.incidents.find(x=>x.id===id);if(!i)return;if(F.cause!=null)i.cause=F.cause;save();toast('تم حفظ السبب الجذري')}
-function addIncAction(id){const t=(document.getElementById('act_t').value||'').trim();if(!t){toast('اكتب الإجراء');return}
+function addIncAction(id){const t=(document.getElementById('act_t').value||'').trim();if(!t){toast('أدخل الإجراء المطلوب');return}
  S.actions.push({id:uid('ac'),title:t,owner:(document.getElementById('act_o').value||'م. محمد طه'),due:document.getElementById('act_d').value||addDays(ymd(),7),src:'inc',ref:id,status:'open'});
  save();render();toast('تم إضافة الإجراء')}
 function closeInc(id){const i=S.incidents.find(x=>x.id===id);if(!i)return;
  if(i.status==='closed'){i.status='invest';i.closedAt='';save();render();return}
  const openA=S.actions.filter(a=>a.src==='inc'&&a.ref===id&&a.status!=='done');
- if(openA.length&&!confirm('فيه '+openA.length+' إجراء لسه مفتوح. تقفل الحادثة برضه؟'))return;
+ if(openA.length&&!confirm('يوجد '+openA.length+' إجراء مفتوح. هل تريد إغلاق الحادثة؟'))return;
  i.status='closed';i.closedAt=ymd();save();render();toast('تم إغلاق الحادثة')}
-function delInc(id){confirmBox('حذف البلاغ؟ مش هيظهر في المتابعة.',()=>{S.incidents=S.incidents.filter(i=>i.id!==id);S.actions=S.actions.filter(a=>!(a.src==='inc'&&a.ref===id));save();go('inc');render()})}
+function delInc(id){confirmBox('حذف البلاغ؟ لن يظهر في المتابعة.',()=>{S.incidents=S.incidents.filter(i=>i.id!==id);S.actions=S.actions.filter(a=>!(a.src==='inc'&&a.ref===id));save();go('inc');render()})}
 function doneAction(id){const a=S.actions.find(x=>x.id===id);if(!a)return;
  if(a.status==='done'){a.status='open';a.doneAt=''}else{a.status='done';a.doneAt=ymd()}
  save();render();toast(a.status==='done'?'تم إنجاز الإجراء':'تم إرجاع الإجراء للمفتوح')}
@@ -669,7 +669,7 @@ function doneAction(id){const a=S.actions.find(x=>x.id===id);if(!a)return;
 /* ================= 5) FOLLOW-UP ================= */
 function followRow(o){
  const srcBadge={act:'<span class="badge pri">إجراء</span>',inc:'<span class="badge bad">حادثة</span>',audit:'<span class="badge pri">مراجعة</span>',kpi:'<span class="badge warn">مؤشر</span>',perf:'<span class="badge warn">أداء</span>'}[o.kind]||'';
- const dueTxt=o.days==null?'بدون تاريخ':o.days<0?'متأخر '+Math.abs(o.days)+' يوم':o.days===0?'مستحق النهاردة':'باقي '+o.days+' يوم';
+ const dueTxt=o.days==null?'بدون تاريخ':o.days<0?'متأخر '+Math.abs(o.days)+' يوم':o.days===0?'مستحق اليوم':'متبقٍ '+o.days+' يوم';
  const dueC=o.days==null?'mut':o.days<0?'bad':o.days<=7?'warn':'ok';
  let btn='';
  if(o.kind==='act')btn='<button class="btn ico gh" onclick="doneAction(\''+o.id+'\')">تم</button>';
@@ -687,11 +687,9 @@ function viewFollow(){
  let h=secHead('Follow-Up','نقطة المتابعة','كل حاجة لسه مفتوحة في النظام في قائمة واحدة: حوادث، إجراءات، مراجعات مستحقة، ومؤشرات تحت المستهدف.')+'<div class="tiles"><div class="tile '+(b.late.length?'bad':'ok')+'"><div class="n">'+b.late.length+'</div><div class="l">متأخر</div></div>'
  +'<div class="tile '+(b.week.length?'warn':'ok')+'"><div class="n">'+b.week.length+'</div><div class="l">هذا الأسبوع</div></div>'
  +'<div class="tile"><div class="n">'+total+'</div><div class="l">إجمالي المفتوح</div></div></div>';
- h+='<div class="card"><div class="h2">نقطة المتابعة <span class="e">FOLLOW-UP</span></div>'
- +'<div class="sub">كل حاجة مفتوحة في النظام في مكان واحد: حوادث لم تُغلق، إجراءات تصحيحية بمسؤول ومدة، المراجعة المستحقة، ومؤشرات تحت المستهدف. علّم «تم» وهتختفي.</div></div>';
  const grp=(t,arr,c)=>arr.length?'<div class="card"><div class="h2" style="color:var(--'+c+')">'+t+' <span class="badge '+c+'">'+arr.length+'</span></div>'+arr.map(followRow).join('')+'</div>':'';
  h+=grp('متأخر',b.late,'bad')+grp('هذا الأسبوع',b.week,'warn')+grp('لاحقاً',b.later,'pri')+grp('بدون تاريخ',b.none,'mut');
- if(!total)h+='<div class="card"><div class="empty">كله متظبط — مفيش حاجة مفتوحة ✓</div></div>';
+ if(!total)h+='<div class="card"><div class="empty">لا توجد بنود مفتوحة ✓</div></div>';
  h+='<button class="btn gh sm" style="margin-top:6px" onclick="printReport()">تقرير المتابعة (طباعة / PDF)</button>';
  return h}
 function reportHTML(){
@@ -923,7 +921,7 @@ function printReport(){printDoc(reportHTML())}
 function openSettings(){
  openSheet('الإعدادات والنسخ الاحتياطي',
  '<div class="card" style="box-shadow:none;background:var(--bg);margin:0 0 10px"><div class="h2">البيانات</div>'
- +'<div class="sub">كل البيانات محفوظة على الجهاز ده فقط (مفيش سيرفر ومفيش مشاركة). اعمل نسخة احتياطية من وقت للتاني.</div></div>'
+ +'<div class="sub">البيانات محفوظة على هذا الجهاز فقط. يُنصح بعمل نسخة احتياطية دورياً.</div></div>'
  +'<button class="btn sm" onclick="exportData()">⬇ تنزيل نسخة احتياطية</button>'
  +'<label class="f">استرجاع نسخة</label><input type="file" accept=".json,application/json" onchange="importData(this)">'
  +'<div style="height:8px"></div><button class="btn gh sm" onclick="seedDemoAsk()">تحميل بيانات تجريبية (للمعاينة)</button>'
@@ -937,9 +935,9 @@ function importData(inp){const f=inp.files&&inp.files[0];if(!f)return;
   if(!o||typeof o!=='object'||!('v' in o))throw 0;
   S=Object.assign(JSON.parse(JSON.stringify(DEF)),o);save();closeSheet();render();toast('تم استرجاع النسخة الاحتياطية')}
   catch(e){toast('الملف غير صالح')}};r.readAsText(f)}
-function resetAsk(){confirmBox('مسح كل بيانات النظام من الجهاز؟ (النسخة الاحتياطية اللي نزلتها مش هتتأثر)',()=>{
+function resetAsk(){confirmBox('مسح جميع بيانات النظام من هذا الجهاز؟ (لن تتأثر النسخة الاحتياطية المحمّلة)',()=>{
  S=JSON.parse(JSON.stringify(DEF));save();render();toast('تم مسح البيانات')})}
-function seedDemoAsk(){confirmBox('تحميل بيانات تجريبية للمعاينة؟ البيانات الحالية هتتستبدل — نزّل نسخة احتياطية الأول لو محتاج.',()=>{
+function seedDemoAsk(){confirmBox('تحميل بيانات تجريبية للمعاينة؟ سيتم استبدال البيانات الحالية. يُنصح بتنزيل نسخة احتياطية أولاً.',()=>{
  S=seedDemo();save();render();toast('تم تحميل البيانات التجريبية')})}
 function seedDemo(){
  const t=new Date(),D=n=>{const d=new Date(t);d.setDate(d.getDate()-n);return ymd(d)};
