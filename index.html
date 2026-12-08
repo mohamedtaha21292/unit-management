@@ -32,6 +32,7 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .tile .n{font-size:19px;font-weight:800;line-height:1.1}
 .tile .l{font-size:10px;color:var(--mut);margin-top:1px;line-height:1.25}
 .tile.bad .n{color:var(--bad)}.tile.warn .n{color:var(--warn)}.tile.ok .n{color:var(--ok)}
+.tile .a{font-size:9.5px;color:var(--mut);line-height:1.2;margin-top:2px}
 .sec{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--bd);border-inline-start:5px solid var(--pri);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--sh);cursor:pointer}
 .sec:active{opacity:.75}
 .sec .ic{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(15,90,95,.1);color:var(--pri);display:grid;place-items:center}
@@ -48,10 +49,10 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .stile .st1{font-size:13.5px;font-weight:800;line-height:1.35}
 .stile .st2{font-size:9px;color:var(--mut);direction:ltr;text-align:right;letter-spacing:.2px;line-height:1.35;margin-top:2px}
 .stile .st3{font-size:10.5px;color:var(--mut);margin-top:auto;padding-top:7px;line-height:1.4}
-.stile.b1{border-top-color:#0f5a5f}.stile.b1 .sic{background:rgba(15,90,95,.12);color:#0f5a5f}
-.stile.b2{border-top-color:#b45309}.stile.b2 .sic{background:rgba(180,83,9,.13);color:#b45309}
-.stile.b3{border-top-color:#6d28d9}.stile.b3 .sic{background:rgba(109,40,217,.12);color:#6d28d9}
-.stile.b4{border-top-color:#dc2626}.stile.b4 .sic{background:rgba(220,38,38,.12);color:#dc2626}
+.stile.b1{border-top-color:#0f5a5f}.stile.b1 .sic{background:#0f5a5f;color:#fff}
+.stile.b2{border-top-color:#b45309}.stile.b2 .sic{background:#b45309;color:#fff}
+.stile.b3{border-top-color:#6d28d9}.stile.b3 .sic{background:#6d28d9;color:#fff}
+.stile.b4{border-top-color:#dc2626}.stile.b4 .sic{background:#dc2626;color:#fff}
 .back{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:5px 10px 5px 8px;font:inherit;font-weight:800;font-size:11.5px;color:var(--pri);box-shadow:var(--sh);margin-bottom:8px;cursor:pointer}
 .back:active{opacity:.7}
 .nw{white-space:nowrap}
@@ -83,7 +84,7 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .stile.wide .top{display:flex;align-items:center;gap:10px}
 .stile.wide .sic{margin-bottom:0}
 .stile .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.stile.b5{border-top-color:#0369a1}.stile.b5 .sic{background:rgba(3,105,161,.12);color:#0369a1}
+.stile.b5{border-top-color:#0369a1}.stile.b5 .sic{background:#0369a1;color:#fff}
 .btn{border:0;background:var(--pri);color:#fff;padding:13px;border-radius:12px;font:inherit;font-weight:700;width:100%;cursor:pointer;font-size:15px}
 .btn.sm{padding:10px;font-size:13.5px;margin-bottom:8px}
 .btn.gh{background:none;color:var(--pri);border:1.5px solid var(--pri)}
@@ -339,9 +340,9 @@ function viewHome(){
  const incs=openIncidents();
  const oldest=incs.length?Math.max.apply(null,incs.map(i=>ago(i.date))):0;
  return '<div class="tiles">'
- +'<div class="tile '+(b.late.length?'bad':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+b.late.length+'</div><div class="l">متأخر</div></div>'
- +'<div class="tile '+(openAll?'warn':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+openAll+'</div><div class="l">مفتوح للمتابعة</div></div>'
- +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')">'+arw()+'<div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div></div>'
+ +'<div class="tile '+(b.late.length?'bad':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+b.late.length+'</div><div class="l">متأخر عن موعده</div><div class="a">راجعه فوراً</div></div>'
+ +'<div class="tile '+(openAll?'warn':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+openAll+'</div><div class="l">مفتوح للمتابعة</div><div class="a">راجعه واقفله</div></div>'
+ +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')">'+arw()+'<div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div><div class="a">حدّث أرقام الشهر</div></div>'
  +'</div>'
  +'<div class="card stat"><div class="h2">حالة الوحدة <span class="e">UNIT STATUS</span></div>'
 +(la?('<div class="srow"><div class="ring sm" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div>'
