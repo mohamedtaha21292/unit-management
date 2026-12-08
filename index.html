@@ -322,7 +322,8 @@ function render(){
  const c=cur();
  const views={home:viewHome,audit:viewAudit,kpi:viewKpi,perf:viewPerf,inc:viewInc,follow:viewFollow,report:viewReport,staffrep:viewStaff,pubrep:viewPub};
  const f=views[c.v]||viewHome;
- document.getElementById('app').innerHTML=backBar()+f(c.id)+footer();
+ const noFt=(c.v==='report'||c.v==='staffrep'||c.v==='pubrep');
+ document.getElementById('app').innerHTML=backBar()+f(c.id)+(noFt?'':footer());
  window.scrollTo(0,0);
  if(c.v==='audit'&&c.id==='new')F.audit=F.audit||{date:ymd(),auditor:'م. محمد طه',res:{},note:''};
 }
