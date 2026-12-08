@@ -376,6 +376,7 @@ function st3(){var a=[].slice.call(arguments);return a.map(function(x,i){return 
 function backBar(){
  const c=cur(),ar='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
  if(c.v==='home')return '<button class="back" onclick="backToCover()">'+ar+'رجوع لشاشة الدخول</button>';
+ if(c.v==='report'||c.v==='staffrep'||c.v==='pubrep')return '<button class="back" onclick="go(\'home\')">'+ar+'رجوع للرئيسية</button>';
  if(c.id)return '<button class="back" onclick="go(\''+c.v+'\')">'+ar+'رجوع</button>';
  return '<button class="back" onclick="go(\'home\')">'+ar+'رجوع للأقسام</button>'}
 function backToCover(){const c=document.getElementById('cover');if(c){c.style.display='';c.classList.remove('off')}if(!window._cvT){cvTick();window._cvT=setInterval(cvTick,1000)}}
@@ -850,7 +851,7 @@ function pubHTML(){
  const openI=openIncidents();
  const c={ex:0,gd:0,mid:0,low:0};
  team.list.forEach(p=>{if(p.sc>=85)c.ex++;else if(p.sc>=70)c.gd++;else if(p.sc>=60)c.mid++;else c.low++});
- let h=rHead('تقرير إدارة الوحدة — نسخة خارجية','مستشفى العربي · وحدة المناظير · '+fdate(ymd()),'UNIT MANAGEMENT · SUMMARY REPORT');
+ let h=rHead('تقرير إدارة الوحدة','نسخة خارجية · مستشفى العربي — وحدة المناظير · '+fdate(ymd()),'UNIT MANAGEMENT · SUMMARY REPORT');
  h+='<div style="margin-top:7px;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:6px 8px;font-size:9.5px;color:#9a3412;font-weight:700">نسخة مجمّعة بلا أسماء: لا تحتوي أسماء زملاء ولا درجات فردية ولا تفاصيل حوادث — للمشاركة خارج الوحدة.</div>';
  h+='<div class="rsum" style="display:flex;gap:6px;margin-top:8px">'
   +rBox(la?score(la)+'%':'—','آخر مراجعة',RC.pri)
@@ -858,14 +859,16 @@ function pubHTML(){
   +rBox(String(openI.length),'حوادث مفتوحة',RC.bad)
   +rBox(team.avg?team.avg+'%':'—','متوسط تقييم الفريق',RC.vio)+'</div>';
 
- let rows='';
+ let rowsS='',rowsF='';
  kpiMonths().slice().reverse().slice(0,12).forEach(m=>{
   const v=S.kpis[m],r=kpiRows(v),t=totalCases(v),cp=+v.compl||0,rate=t?(cp*100/t):0,okAll=r.every(x=>x.ok);
-  rows+=rTR([fm(m),num(v.meda||0),num(v.colon||0),num(v.both||0),num(v.ercp||0),'<b>'+num(t)+'</b>',num(cp),rate.toFixed(1)+'%',rChip(okAll?'✓':'✗',okAll?RC.ok:RC.bad)]);
+  rowsS+=rTR([fm(m),'<b>'+num(t)+'</b>',num(cp),rate.toFixed(1)+'%',rChip(okAll?'✓':'✗',okAll?RC.ok:RC.bad)]);
+  rowsF+=rTR([fm(m),num(v.meda||0),num(v.colon||0),num(v.both||0),num(v.ercp||0),'<b>'+num(t)+'</b>',num(cp),rate.toFixed(1)+'%',rChip(okAll?'✓':'✗',okAll?RC.ok:RC.bad)]);
  });
  const kpNote='<div style="font-size:9px;color:'+RC.mut+';margin-top:4px">المستهدف: '+num(S.targets.cases||0)+' حالة شهرياً · الحد الأقصى للمضاعفات '+num(S.targets.compl||0)+'% · الحالة: ✓ مطابق للمستهدف · ✗ يحتاج تصحيح.</div>';
  h+=rSec('1','مؤشرات الأداء','KEY PERFORMANCE INDICATORS',RC.blue,
-  rows?rT(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rows)+kpNote:'','لا توجد أرقام شهرية مسجلة.');
+  rowsF?'<div class="noprint">'+rT(['الشهر','الإجمالي','مضاعفات','المعدل','الحالة'],rowsS,320)+'</div>'
+   +'<div class="printonly">'+rT(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>'+kpNote:'','لا توجد أرقام شهرية مسجلة.');
 
  let au='';
  S.audits.slice().sort((x,y)=>y.date<x.date?-1:1).slice(0,12).forEach(a=>{const s=score(a),bd=badItems(a).length;
