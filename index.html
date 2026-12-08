@@ -55,6 +55,16 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .back{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:5px 10px 5px 8px;font:inherit;font-weight:800;font-size:11.5px;color:var(--pri);box-shadow:var(--sh);margin-bottom:8px;cursor:pointer}
 .back:active{opacity:.7}
 .nw{white-space:nowrap}
+.replist{display:flex;flex-direction:column;gap:7px}
+.reprow{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--bd);border-inline-start:4px solid var(--rc,#0f5a5f);border-radius:12px;background:#fff;cursor:pointer}
+.reprow:active{opacity:.72}
+.reprow .ric{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.reprow b{font-size:13px;display:block;line-height:1.3}
+.reprow .rmut{font-size:10.5px;color:var(--mut);line-height:1.4;margin-top:2px}
+.reprow .rtag{margin-inline-start:auto;font-size:9px;font-weight:800;color:#fff;background:var(--rc);padding:2px 6px;border-radius:7px;flex:0 0 auto}
+.reprow.r1{--rc:#0f5a5f}.reprow.r1 .ric{background:rgba(15,90,95,.12);color:#0f5a5f}
+.reprow.r2{--rc:#6d28d9}.reprow.r2 .ric{background:rgba(109,40,217,.12);color:#6d28d9}
+.reprow.r3{--rc:#0369a1}.reprow.r3 .ric{background:rgba(3,105,161,.12);color:#0369a1}
 .card.stat{padding:10px 12px;margin-bottom:10px}
 .card.stat .h2{margin-bottom:7px;font-size:13px}
 .srow{display:flex;align-items:center;gap:9px;margin-bottom:7px}
@@ -310,7 +320,7 @@ function go(h){location.hash='#/'+h}
 function cur(){const h=(location.hash||'#/home').replace(/^#\/?/,'').split('/');return {v:h[0]||'home',id:h[1]||''}}
 function render(){
  const c=cur();
- const views={home:viewHome,audit:viewAudit,kpi:viewKpi,perf:viewPerf,inc:viewInc,follow:viewFollow,report:viewReport};
+ const views={home:viewHome,audit:viewAudit,kpi:viewKpi,perf:viewPerf,inc:viewInc,follow:viewFollow,report:viewReport,staffrep:viewStaff,pubrep:viewPub};
  const f=views[c.v]||viewHome;
  document.getElementById('app').innerHTML=backBar()+f(c.id)+footer();
  window.scrollTo(0,0);
@@ -339,7 +349,12 @@ function viewHome(){
  +'<div onclick="go(\'inc\')">'+arw()+'<b>'+incs.length+'</b><span>حوادث مفتوحة</span></div>'
  +'<div onclick="go(\'inc\')">'+arw()+'<b>'+(oldest||'—')+'</b><span>أقدم حادثة (يوم)</span></div>'
  +'</div></div>'
- +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
+ +'<div class="card"><div class="h2">التقارير <span class="e">REPORTS</span></div><div class="replist">'
++'<div class="reprow r1" onclick="go(\'report\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></div><div><b>تقرير مفصل</b><div class="rmut">كل حاجة بالأرقام: مؤشرات، مراجعات، أداء، حوادث، متابعة</div></div><span class="rtag">PDF</span></div>'
++'<div class="reprow r2" onclick="go(\'staffrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5"/></svg></div><div><b>تقرير الزملاء</b><div class="rmut">تقييم كل زميل لوحده بالمعايير والسجل — داخلي</div></div><span class="rtag">PDF</span></div>'
++'<div class="reprow r3" onclick="go(\'pubrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg></div><div><b>نسخة للجهات الخارجية</b><div class="rmut">بلا أسماء ولا درجات فردية — أرقام مجمّعة فقط</div></div><span class="rtag">PDF</span></div>'
++'</div></div>'
++'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
  +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(num(totalCases(lk))+' حالة · '+fm(lk.m)):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
  +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'%'):'قيّم الفريق من هنا','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
@@ -351,7 +366,7 @@ function viewHome(){
  +'<div class="st3" style="margin-top:8px">كل حاجة لسه مفتوحة في قائمة واحدة: حوادث، إجراءات تصحيحية بمسؤول ومدة، مراجعات مستحقة، ومؤشرات تحت المستهدف.</div>'
  +'<div class="badges"><span class="badge bad">متأخر '+b.late.length+'</span><span class="badge warn">هذا الأسبوع '+b.week.length+'</span><span class="badge pri">لاحقاً '+b.later.length+'</span></div>'
  +'</div>'
- +'<button class="btn gh sm" onclick="go(\'report\')">تقرير الإدارة المفصل (PDF)</button>'}
+}
 function secHead(en,ar,sd){return '<div class="sechd"><div class="e">'+en+'</div><div class="a">'+ar+'</div>'+(sd?'<div class="sd">'+sd+'</div>':'')+'</div>'}
 function sec(r,cls,t1,t2,t3,path){
  return '<div class="stile '+cls+'" onclick="go(\''+r+'\')"><div class="sic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></div>'
@@ -758,17 +773,153 @@ function reportHTML(){
   +'<span>'+fdate(ymd())+'</span></div>';
  return h;
 }
+/* ---------- shared building blocks for the three reports ---------- */
+const RC={pri:"#0f5a5f",ok:"#16a34a",warn:"#b45309",bad:"#dc2626",blue:"#0369a1",vio:"#6d28d9",mut:"#5f7780",bd:"#d5e3e4"};
+const RBAND={ok:RC.ok,pri:RC.blue,warn:RC.warn,bad:RC.bad};
+function rChip(t,c){return '<span style="display:inline-block;padding:1px 7px;border-radius:8px;font-size:9px;font-weight:800;color:#fff;background:'+c+';white-space:nowrap">'+t+'</span>'}
+function rTR(cells){return '<tr>'+cells.map((c,i)=>'<td style="padding:4px 3px;font-size:10px;text-align:right;border-bottom:1px solid '+RC.bd+';'+(i===0?'font-weight:700':'')+'">'+c+'</td>').join('')+'</tr>'}
+function rT(cols,rows,mw){return '<div class="rscroll"><table style="width:100%;border-collapse:collapse'+(mw?';min-width:'+mw+'px':'')+'"><thead><tr>'+cols.map(c=>'<th style="background:'+RC.pri+';color:#fff;padding:5px 3px;font-size:9.5px;font-weight:700;text-align:right">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
+function rBox(n,l,c){return '<div style="flex:1;min-width:0;background:#fff;border:1px solid '+RC.bd+';border-top:3px solid '+c+';border-radius:10px;padding:6px 5px;text-align:center"><div style="font-size:16px;font-weight:800;color:'+c+';line-height:1.15">'+n+'</div><div style="font-size:9px;color:'+RC.mut+';margin-top:2px;line-height:1.25">'+l+'</div></div>'}
+function rSec(n,ar,en,c,body,empty){return '<div class="rsec" style="margin-top:11px">'
+ +'<div style="display:flex;align-items:center;gap:7px;border-bottom:2px solid '+c+';padding-bottom:4px;margin-bottom:6px">'
+ +'<span style="width:18px;height:18px;border-radius:6px;background:'+c+';color:#fff;text-align:center;font-size:10.5px;font-weight:800;line-height:18px;display:inline-block">'+n+'</span>'
+ +'<span style="font-weight:800;font-size:12px;color:'+c+'">'+ar+'</span>'
+ +'<span style="font-size:8.5px;color:'+RC.mut+';letter-spacing:.5px;direction:ltr">'+en+'</span></div>'
+ +(body||'<div style="font-size:10px;color:'+RC.mut+';padding:3px 2px">'+empty+'</div>')+'</div>'}
+function rHead(title,sub,en){return '<div style="background:linear-gradient(135deg,#0a434a,#14707a);color:#fff;border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px">'
+ +'<img src="logo.png" alt="" style="width:36px;height:36px;background:#fff;border-radius:9px;padding:3px">'
+ +'<div style="flex:1"><div style="font-size:14.5px;font-weight:800">'+title+'</div>'
+ +'<div style="font-size:10px;opacity:.92;margin-top:2px">'+sub+'</div></div>'
+ +'<div style="font-size:8px;opacity:.85;text-align:left;direction:ltr;line-height:1.4">UNIT MANAGEMENT<br>'+(en||'MANAGEMENT REPORT')+'</div></div>'}
+function rFoot(){return '<div style="margin-top:12px;border-top:1px solid '+RC.bd+';padding-top:6px;display:flex;justify-content:space-between;font-size:8.5px;color:'+RC.mut+'">'
+ +'<span>تصميم وتطوير م. محمد طه · جميع الحقوق محفوظة © · وحدة المناظير</span><span>'+fdate(ymd())+'</span></div>'}
+
+/* ---------- staff report ---------- */
+function staffHTML(){
+ const team=teamStats(),by={};
+ S.perf.forEach(p=>{(by[p.name]=by[p.name]||[]).push(p)});
+ const names=Object.keys(by).sort((a,b)=>perfScore(by[b][0])-perfScore(by[a][0]));
+ const c={ex:0,gd:0,mid:0,low:0};
+ team.list.forEach(p=>{if(p.sc>=85)c.ex++;else if(p.sc>=70)c.gd++;else if(p.sc>=60)c.mid++;else c.low++});
+ let h=rHead('تقرير الزملاء — تقييم الأداء','مستشفى العربي · وحدة المناظير · '+fdate(ymd()),'STAFF PERFORMANCE REPORT');
+ h+='<div class="rsum" style="display:flex;gap:6px;margin-top:9px">'
+  +rBox(team.avg?team.avg+'%':'—','متوسط الفريق',RC.vio)
+  +rBox(String(team.list.length),'زميل مقيّم',RC.pri)
+  +rBox(String(c.ex),'ممتاز (85%+)',RC.ok)
+  +rBox(String(c.low),'يحتاج خطة تحسين',RC.bad)+'</div>';
+ let sum='';
+ team.list.forEach(p=>{const b=band(p.sc),col=RBAND[b.c]||RC.pri;
+  sum+=rTR([esc(p.name),rChip(p.sc+'%',col),b.ar,fshort(p.date)])});
+ h+=rSec('1','ملخص الفريق','TEAM SUMMARY',RC.vio,team.list.length?rT(['الزميل','آخر تقييم','الفئة','التاريخ'],sum,320):'','لا توجد تقييمات مسجلة للفريق بعد.');
+
+ let det='';
+ names.forEach(n=>{
+  const hist=by[n].slice().sort((a,b)=>(b.date||'')>(a.date||'')?1:-1);
+  const last=hist[0],sc=perfScore(last),b=band(sc),col=RBAND[b.c]||RC.pri,sv=last.s||{};
+  det+='<div style="margin-top:8px;border:1px solid '+RC.bd+';border-inline-start:4px solid '+col+';border-radius:10px;padding:7px 9px">'
+   +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:11.5px">'+esc(n)+'</b>'+rChip(sc+'%',col)
+   +'<span style="font-size:9px;color:'+RC.mut+'">'+b.ar+' · '+fdate(last.date)+(last.period?' · '+esc(last.period):'')+'</span></div>'
+   +'<table style="width:100%;border-collapse:collapse;margin-top:4px">'
+   +DIMS.map(d=>{const v=+sv[d.k]||0;
+     return '<tr><td style="font-size:9.5px;padding:2px 0;color:'+RC.mut+'">'+d.ar+'</td>'
+      +'<td style="width:64px;padding:2px 0"><div style="height:6px;background:#e8eff0;border-radius:4px;overflow:hidden"><i style="display:block;height:6px;width:'+(v*20)+'%;background:'+col+'"></i></div></td>'
+      +'<td style="width:24px;font-size:9px;font-weight:800;text-align:left">'+v+'/5</td></tr>'}).join('')
+   +'</table>'
+   +(last.note?'<div style="font-size:9px;color:'+RC.mut+';margin-top:2px">ملاحظة: '+esc(last.note)+'</div>':'')
+   +(hist.length>1?'<div style="font-size:9px;color:'+RC.mut+';margin-top:3px">سجل التقييمات: '+hist.map(p=>fshort(p.date)+' — '+perfScore(p)+'%').join(' · ')+'</div>':'')
+   +'</div>';
+ });
+ h+=rSec('2','تقييم كل زميل على حدة','PER-COLLEAGUE EVALUATION',RC.pri,det,'لا توجد تقييمات مسجلة.');
+
+ const dist=[['ممتاز','85% وأكثر',c.ex,RC.ok],['جيد','70% – 84%',c.gd,RC.blue],['يحتاج متابعة','60% – 69%',c.mid,RC.warn],['خطة تحسين','أقل من 60%',c.low,RC.bad]];
+ const tot=team.list.length||1;
+ h+=rSec('3','توزيع الفئات','RATING DISTRIBUTION',RC.warn,
+  rT(['الفئة','المدى','العدد','النسبة'],dist.map(d=>rTR([d[0],d[1],rChip(String(d[2]),d[3]),Math.round(d[2]*100/tot)+'%'])).join(''),300),'');
+ h+=rFoot();
+ return h;
+}
+function viewStaff(){
+ return '<div class="card" style="padding:11px 11px 14px;background:#fff">'+staffHTML()+'</div>'
+ +'<button class="btn" onclick="printStaff()">طباعة / حفظ PDF</button>'
+ +'<div class="mut" style="text-align:center;margin-top:8px;line-height:1.6">من نافذة الطباعة اختر «حفظ كـ PDF». التقرير فيه أسماء الزملاء وتقييماتهم — للاستخدام الداخلي فقط.</div>'}
+function printStaff(){printDoc(staffHTML())}
+
+/* ---------- external (names-free) report ---------- */
+function pubHTML(){
+ const la=lastAudit(),lk=lastKpi(),team=teamStats(),b=buckets();
+ const openI=openIncidents();
+ const c={ex:0,gd:0,mid:0,low:0};
+ team.list.forEach(p=>{if(p.sc>=85)c.ex++;else if(p.sc>=70)c.gd++;else if(p.sc>=60)c.mid++;else c.low++});
+ let h=rHead('تقرير إدارة الوحدة — نسخة خارجية','مستشفى العربي · وحدة المناظير · '+fdate(ymd()),'UNIT MANAGEMENT · SUMMARY REPORT');
+ h+='<div style="margin-top:7px;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:6px 8px;font-size:9.5px;color:#9a3412;font-weight:700">نسخة مجمّعة بلا أسماء: لا تحتوي أسماء زملاء ولا درجات فردية ولا تفاصيل حوادث — للمشاركة خارج الوحدة.</div>';
+ h+='<div class="rsum" style="display:flex;gap:6px;margin-top:8px">'
+  +rBox(la?score(la)+'%':'—','آخر مراجعة',RC.pri)
+  +rBox(lk?num(totalCases(lk)):'—','حالات '+(lk?fm(lk.m):'آخر شهر'),RC.blue)
+  +rBox(String(openI.length),'حوادث مفتوحة',RC.bad)
+  +rBox(team.avg?team.avg+'%':'—','متوسط تقييم الفريق',RC.vio)+'</div>';
+
+ let rows='';
+ kpiMonths().slice().reverse().slice(0,12).forEach(m=>{
+  const v=S.kpis[m],r=kpiRows(v),t=totalCases(v),cp=+v.compl||0,rate=t?(cp*100/t):0,okAll=r.every(x=>x.ok);
+  rows+=rTR([fm(m),num(v.meda||0),num(v.colon||0),num(v.both||0),num(v.ercp||0),'<b>'+num(t)+'</b>',num(cp),rate.toFixed(1)+'%',rChip(okAll?'✓':'✗',okAll?RC.ok:RC.bad)]);
+ });
+ const kpNote='<div style="font-size:9px;color:'+RC.mut+';margin-top:4px">المستهدف: '+num(S.targets.cases||0)+' حالة شهرياً · الحد الأقصى للمضاعفات '+num(S.targets.compl||0)+'% · الحالة: ✓ مطابق للمستهدف · ✗ يحتاج تصحيح.</div>';
+ h+=rSec('1','مؤشرات الأداء','KEY PERFORMANCE INDICATORS',RC.blue,
+  rows?rT(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rows)+kpNote:'','لا توجد أرقام شهرية مسجلة.');
+
+ let au='';
+ S.audits.slice().sort((x,y)=>y.date<x.date?-1:1).slice(0,12).forEach(a=>{const s=score(a),bd=badItems(a).length;
+  au+=rTR([fdate(a.date),rChip(s+'%',s>=80?RC.ok:s>=60?RC.warn:RC.bad),bd?bd+' ملاحظة':'بدون ملاحظات'])});
+ h+=rSec('2','مراجعات نظم الإدارة','AUDITING MANAGEMENT SYSTEMS',RC.pri,
+  au?rT(['تاريخ الجولة','النتيجة','الملاحظات'],au,260):'','لا توجد جولات مراجعة مسجلة بعد.');
+
+ const tot=team.list.length||1;
+ const dist=[['ممتاز','85% وأكثر',c.ex,RC.ok],['جيد','70% – 84%',c.gd,RC.blue],['يحتاج متابعة','60% – 69%',c.mid,RC.warn],['خطة تحسين','أقل من 60%',c.low,RC.bad]];
+ let pf='<div style="font-size:10px;color:'+RC.mut+';margin-bottom:5px">متوسط تقييم الفريق: <b style="color:'+RC.vio+'">'+(team.avg||'—')+'%</b> · عدد الزملاء المقيّمين: '+team.list.length+'</div>'
+  +rT(['الفئة','المدى','العدد','النسبة'],dist.map(d=>rTR([d[0],d[1],rChip(String(d[2]),d[3]),Math.round(d[2]*100/tot)+'%'])).join(''),280);
+ h+=rSec('3','إدارة الأداء — أرقام مجمّعة','PERFORMANCE MANAGEMENT',RC.vio,team.list.length?pf:'','لا توجد تقييمات مسجلة.');
+
+ const byType={},bySev={};
+ S.incidents.forEach(i=>{byType[i.type||'غير محدد']=(byType[i.type||'غير محدد']||0)+1;
+  const sn=(SEVS.find(s=>s.k===i.sev)||{}).ar||'غير محددة';bySev[sn]=(bySev[sn]||0)+1});
+ const closed=S.incidents.filter(i=>i.status==='closed').length;
+ let ic='<div style="display:flex;gap:6px;margin-bottom:6px">'
+  +'<div style="flex:1;text-align:center;background:#fff;border:1px solid '+RC.bd+';border-radius:9px;padding:5px"><div style="font-size:14px;font-weight:800;color:'+RC.bad+'">'+S.incidents.length+'</div><div style="font-size:9px;color:'+RC.mut+'">إجمالي الحوادث</div></div>'
+  +'<div style="flex:1;text-align:center;background:#fff;border:1px solid '+RC.bd+';border-radius:9px;padding:5px"><div style="font-size:14px;font-weight:800;color:'+RC.warn+'">'+openI.length+'</div><div style="font-size:9px;color:'+RC.mut+'">مفتوحة</div></div>'
+  +'<div style="flex:1;text-align:center;background:#fff;border:1px solid '+RC.bd+';border-radius:9px;padding:5px"><div style="font-size:14px;font-weight:800;color:'+RC.ok+'">'+closed+'</div><div style="font-size:9px;color:'+RC.mut+'">مغلقة</div></div></div>';
+ if(S.incidents.length){
+  ic+=rT(['حسب النوع','العدد'],Object.keys(byType).map(k=>rTR([esc(k),num(byType[k])])).join(''),240);
+  ic+=rT(['حسب الخطورة','العدد'],Object.keys(bySev).map(k=>rTR([esc(k),num(bySev[k])])).join(''),240);
+ }
+ h+=rSec('4','الإبلاغ عن الحوادث والتحقيق — أعداد مجمّعة','INCIDENT REPORTING & INVESTIGATION',RC.bad,S.incidents.length?ic:'','لا توجد حوادث مسجلة.');
+
+ const openAll=b.late.length+b.week.length+b.later.length+b.none.length;
+ const fuRows=[['متأخر',b.late.length,RC.bad],['هذا الأسبوع',b.week.length,RC.warn],['لاحقاً',b.later.length,RC.blue],['الإجمالي المفتوح',openAll,RC.pri]]
+  .map(r=>rTR([r[0],rChip(String(r[1]),r[2])])).join('');
+ h+=rSec('5','نقطة المتابعة — أعداد','FOLLOW-UP',RC.warn,rT(['الحالة','عدد البنود'],fuRows,260),'');
+ h+='<div style="font-size:9px;color:'+RC.mut+';margin-top:5px">تفاصيل البنود والمسؤولين محفوظة داخل النظام فقط ولم تُدرج في هذه النسخة.</div>';
+ h+=rFoot();
+ return h;
+}
+function viewPub(){
+ return '<div class="card" style="padding:11px 11px 14px;background:#fff">'+pubHTML()+'</div>'
+ +'<button class="btn" onclick="printPub()">طباعة / حفظ PDF</button>'
+ +'<div class="mut" style="text-align:center;margin-top:8px;line-height:1.6">نسخة بلا أسماء: أرقام ومؤشرات فقط، بدون أسماء زملاء أو درجات فردية أو تفاصيل حوادث — مناسبة للإرسال خارج الوحدة.</div>'}
+function printPub(){printDoc(pubHTML())}
+
+function printDoc(html){
+ let pv=document.getElementById('pv');
+ if(!pv){pv=document.createElement('div');pv.id='pv';pv.className='printonly';document.body.appendChild(pv)}
+ pv.innerHTML=html;
+ document.body.classList.add('printing');
+ setTimeout(()=>{try{window.print()}catch(e){};setTimeout(()=>document.body.classList.remove('printing'),800)},80)}
+
 function viewReport(){
  return '<div class="card" style="padding:11px 11px 14px;background:#fff">'+reportHTML()+'</div>'
  +'<div class="mut" style="margin:2px 4px 10px;line-height:1.6;text-align:center">بعض الجداول أوسع من الشاشة — اسحبها أفقياً. ملف PDF فيه كل الأعمدة.</div>'
  +'<button class="btn" onclick="printReport()">طباعة / حفظ PDF</button>'
  +'<div class="mut" style="text-align:center;margin-top:8px;line-height:1.6">من نافذة الطباعة اختر «حفظ كـ PDF» ليُحفظ التقرير على جهازك.</div>'}
-function printReport(){
- let pv=document.getElementById('pv');
- if(!pv){pv=document.createElement('div');pv.id='pv';pv.className='printonly';document.body.appendChild(pv)}
- pv.innerHTML=reportHTML();
- document.body.classList.add('printing');
- setTimeout(()=>{try{window.print()}catch(e){};setTimeout(()=>document.body.classList.remove('printing'),800)},80)}
+function printReport(){printDoc(reportHTML())}
 
 /* ================= settings / data ================= */
 function openSettings(){
