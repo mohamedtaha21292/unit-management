@@ -765,9 +765,8 @@ function reportHTML(){
  let kp='';
  if(rowsF){
   const t=S.targets;
-  const note='<div style="font-size:9px;color:'+C.mut+';margin-top:4px">المستهدف: '+num(t.cases||0)+' حالة شهرياً · الحد الأقصى للمضاعفات '+num(t.compl||0)+'% · الإجمالي يُحسب من الأربعة تلقائياً.<br>الحالة: <b style="color:'+C.ok+'">✓</b> مطابق للمستهدف · <b style="color:'+C.bad+'">✗</b> يحتاج تصحيح.</div>';
   kp='<div class="noprint">'+T(['الشهر','الإجمالي','مضاعفات','المعدل','الحالة'],rowsS,320)+'</div>'
-   +'<div class="printonly">'+T(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>'+note;
+   +'<div class="printonly">'+T(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>';
  }
  h+=sec('1','مؤشرات الأداء','KEY PERFORMANCE INDICATORS',C.blue,kp,'لا توجد أرقام شهرية مسجلة بعد.');
 
@@ -782,7 +781,7 @@ function reportHTML(){
  // 3) performance
  let pf='';
  team.list.slice(0,20).forEach(p=>{pf+=TR([esc(p.name),chip(p.sc+'%',p.sc>=80?C.ok:p.sc>=60?C.warn:C.bad),fdate(p.date)])});
- h+=sec('3','إدارة الأداء','PERFORMANCE MANAGEMENT',C.vio,pf?T(['الزميل','آخر تقييم','التاريخ'],pf,320)+(team.avg?'<div style="font-size:9px;color:'+C.mut+';margin-top:4px">متوسط الفريق: '+team.avg+'% · '+team.list.length+' زميل</div>':''):'','لم تُسجل تقييمات للفريق بعد.');
+ h+=sec('3','إدارة الأداء','PERFORMANCE MANAGEMENT',C.vio,pf?T(['الزميل','آخر تقييم','التاريخ'],pf,320):'','لم تُسجل تقييمات للفريق بعد.');
 
  // 4) incidents
  let icS='',icF='';
@@ -899,10 +898,9 @@ function pubHTML(){
   rowsS+=rTR([fm(m),'<b>'+num(t)+'</b>',num(cp),rate.toFixed(1)+'%',rChip(okAll?'✓':'✗',okAll?RC.ok:RC.bad)]);
   rowsF+=rTR([fm(m),num(v.meda||0),num(v.colon||0),num(v.both||0),num(v.ercp||0),'<b>'+num(t)+'</b>',num(cp),rate.toFixed(1)+'%',rChip(okAll?'✓':'✗',okAll?RC.ok:RC.bad)]);
  });
- const kpNote='<div style="font-size:9px;color:'+RC.mut+';margin-top:4px">المستهدف: '+num(S.targets.cases||0)+' حالة شهرياً · الحد الأقصى للمضاعفات '+num(S.targets.compl||0)+'% · الحالة: ✓ مطابق للمستهدف · ✗ يحتاج تصحيح.</div>';
  h+=rSec('1','مؤشرات الأداء','KEY PERFORMANCE INDICATORS',RC.blue,
   rowsF?'<div class="noprint">'+rT(['الشهر','الإجمالي','مضاعفات','المعدل','الحالة'],rowsS,320)+'</div>'
-   +'<div class="printonly">'+rT(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>'+kpNote:'','لا توجد أرقام شهرية مسجلة.');
+   +'<div class="printonly">'+rT(['الشهر','معدة','قولون','معدة وقولون','ERCP','الإجمالي','مضاعفات','المعدل','الحالة'],rowsF)+'</div>':'','لا توجد أرقام شهرية مسجلة.');
 
  let au='';
  S.audits.slice().sort((x,y)=>y.date<x.date?-1:1).slice(0,12).forEach(a=>{const s=score(a),bd=badItems(a).length;
