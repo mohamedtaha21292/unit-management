@@ -851,7 +851,6 @@ function pubHTML(){
  const c={ex:0,gd:0,mid:0,low:0};
  team.list.forEach(p=>{if(p.sc>=85)c.ex++;else if(p.sc>=70)c.gd++;else if(p.sc>=60)c.mid++;else c.low++});
  let h=rHead('تقرير إدارة الوحدة','مستشفى العربي — وحدة المناظير · نسخة خارجية','UNIT MANAGEMENT · SUMMARY REPORT');
- h+='<div style="margin-top:7px;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:6px 8px;font-size:9.5px;color:#9a3412;font-weight:700">نسخة مجمّعة بلا أسماء: لا تحتوي أسماء زملاء ولا درجات فردية ولا تفاصيل حوادث — للمشاركة خارج الوحدة.</div>';
  h+='<div class="rsum" style="display:flex;gap:6px;margin-top:8px">'
   +rBox(la?score(la)+'%':'—','آخر مراجعة',RC.pri)
   +rBox(lk?num(totalCases(lk)):'—','حالات '+(lk?fm(lk.m):'آخر شهر'),RC.blue)
@@ -899,7 +898,6 @@ function pubHTML(){
  const fuRows=[['متأخر',b.late.length,RC.bad],['هذا الأسبوع',b.week.length,RC.warn],['لاحقاً',b.later.length,RC.blue],['الإجمالي المفتوح',openAll,RC.pri]]
   .map(r=>rTR([r[0],rChip(String(r[1]),r[2])])).join('');
  h+=rSec('5','نقطة المتابعة — أعداد','FOLLOW-UP',RC.warn,rT(['الحالة','عدد البنود'],fuRows,260),'');
- h+='<div style="font-size:9px;color:'+RC.mut+';margin-top:5px">تفاصيل البنود والمسؤولين محفوظة داخل النظام فقط ولم تُدرج في هذه النسخة.</div>';
  h+=rFoot();
  return h;
 }
