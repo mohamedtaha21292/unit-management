@@ -354,6 +354,11 @@ function render(){
 }
 function footer(){return '<div class="ft" dir="ltr"><b>Mr. Mohamed Taha</b><br>H.N - Endoscopy</div>'}
 function toggleStat(){F.statOpen=!F.statOpen;render()}
+function miniBox(avg,openN,oldest,hasTeam){const m=[];
+ if(hasTeam)m.push('<div onclick="go(\'perf\')">'+arw()+'<b>'+avg+'%</b><span>متوسط تقييم الفريق</span><span class="a2">قيّم الفريق</span></div>');
+ m.push('<div onclick="go(\'inc\')">'+arw()+'<b>'+openN+'</b><span>حوادث مفتوحة</span><span class="a2">تابعها واقفلها</span></div>');
+ if(openN)m.push('<div onclick="go(\'inc\')">'+arw()+'<b>'+oldest+'</b><span>أقدم حادثة مفتوحة (يوم)</span></div>');
+ return '<div class="mini">'+m.join('')+'</div>'}
 
 /* ================= HOME ================= */
 function viewHome(){
@@ -374,20 +379,17 @@ function viewHome(){
 +(la?('<div class="srow"><div class="ring sm" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div>'
  +'<div style="flex:1"><div style="font-weight:800;font-size:13px">آخر مراجعة '+score(la)+'%</div>'
  +'<div class="sub" style="font-size:11px">'+fdate(la.date)+(badItems(la).length?' · '+badItems(la).length+' ملاحظة':' · بدون ملاحظات')+'</div></div></div>'):'')
- +'<div class="mini">'
- +'<div onclick="go(\'perf\')">'+arw()+'<b>'+(team.avg?team.avg+'%':'—')+'</b><span>متوسط تقييم الفريق</span><span class="a2">قيّم الفريق</span></div>'
- +'<div onclick="go(\'inc\')">'+arw()+'<b>'+incs.length+'</b><span>حوادث مفتوحة</span><span class="a2">تابعها واقفلها</span></div>'
- +'<div onclick="go(\'inc\')">'+arw()+'<b>'+(oldest||'—')+'</b><span>أقدم حادثة مفتوحة (يوم)</span></div>'
- +'</div></div>';
+ +miniBox(team.avg,incs.length,oldest,team.list.length)
+ +'</div>';
  const sline='<div class="sline"><span onclick="go(\'follow\')">متأخر<b>'+b.late.length+'</b></span>'
   +'<span onclick="go(\'follow\')">مفتوح<b>'+openAll+'</b></span>'
   +'<span onclick="go(\'kpi\')">تحت المستهدف<b>'+kbad+'</b></span></div>';
- return '<div class="card statbox">'
+ const statbox='<div class="card statbox">'
  +'<div class="sth" onclick="toggleStat()"><span class="stt">ملخص الحالة <span class="e">STATUS</span></span><span class="vo">عرض فقط</span><span class="chv">'+(so?'▲':'▼')+'</span></div>'
  +(so?'':sline)
  +(so?tiles+unit:'')
- +'</div>'
-+'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
+ +'</div>';
+ return '<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
  +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'ابدأ جولة مراجعة','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
  +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lkCur?(num(totalCases(lkCur))+' حالة · '+fm(lkCur.m)):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
  +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'%'):'قيّم الفريق','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
@@ -404,6 +406,7 @@ function viewHome(){
 +'<div class="reprow r2" onclick="go(\'staffrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5"/></svg></div><div><b>تقرير الزملاء</b><div class="rmut">تقييم كل زميل لوحده بالمعايير والسجل — داخلي</div></div><span class="rtag">PDF</span></div>'
 +'<div class="reprow r3" onclick="go(\'pubrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg></div><div><b>نسخة للجهات الخارجية</b><div class="rmut">بلا أسماء ولا درجات فردية — أرقام مجمّعة فقط</div></div><span class="rtag">PDF</span></div>'
 +'</div></div>'
++statbox
 }
 function secHead(en,ar){return '<div class="sechd"><div class="e">'+en+'</div><div class="a">'+ar+'</div></div>'}
 function sec(r,cls,t1,t2,t3,path){
