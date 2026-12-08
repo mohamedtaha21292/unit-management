@@ -326,7 +326,7 @@ function render(){
  window.scrollTo(0,0);
  if(c.v==='audit'&&c.id==='new')F.audit=F.audit||{date:ymd(),auditor:'م. محمد طه',res:{},note:''};
 }
-function footer(){return '<div class="ft">تصميم وتطوير <b>م. محمد طه</b><br>جميع الحقوق محفوظة © · وحدة المناظير</div>'}
+function footer(){return '<div class="ft" dir="ltr"><b>Mr. Mohamed Taha</b><br>H.N - Endoscopy</div>'}
 
 /* ================= HOME ================= */
 function viewHome(){
@@ -770,7 +770,7 @@ function reportHTML(){
  h+=sec('5','نقطة المتابعة','FOLLOW-UP',C.warn,fu,'لا توجد بنود مفتوحة — كل شيء مغلق.');
 
  h+='<div style="margin-top:12px;border-top:1px solid '+C.bd+';padding-top:6px;display:flex;justify-content:space-between;font-size:8.5px;color:'+C.mut+'">'
-  +'<span>تصميم وتطوير م. محمد طه · جميع الحقوق محفوظة © · وحدة المناظير</span>'
+  +'<span dir="ltr" style="text-align:left">Mr. Mohamed Taha<br>H.N - Endoscopy</span>'
   +'<span>'+fdate(ymd())+'</span></div>';
  return h;
 }
@@ -793,7 +793,7 @@ function rHead(title,sub,en){return '<div style="background:linear-gradient(135d
  +'<div style="font-size:10px;opacity:.92;margin-top:2px">'+sub+'</div></div>'
  +'<div style="font-size:8px;opacity:.85;text-align:left;direction:ltr;line-height:1.4">UNIT MANAGEMENT<br>'+(en||'MANAGEMENT REPORT')+'</div></div>'}
 function rFoot(){return '<div style="margin-top:12px;border-top:1px solid '+RC.bd+';padding-top:6px;display:flex;justify-content:space-between;font-size:8.5px;color:'+RC.mut+'">'
- +'<span>تصميم وتطوير م. محمد طه · جميع الحقوق محفوظة © · وحدة المناظير</span><span>'+fdate(ymd())+'</span></div>'}
+ +'<span dir="ltr" style="text-align:left">Mr. Mohamed Taha<br>H.N - Endoscopy</span><span>'+fdate(ymd())+'</span></div>'}
 
 /* ---------- staff report ---------- */
 function staffHTML(){
@@ -927,7 +927,7 @@ function openSettings(){
  +'<label class="f">استرجاع نسخة</label><input type="file" accept=".json,application/json" onchange="importData(this)">'
  +'<div style="height:8px"></div><button class="btn gh sm" onclick="seedDemoAsk()">تحميل بيانات تجريبية (للمعاينة)</button>'
  +'<button class="btn gh sm" style="color:var(--bad);border-color:var(--bad)" onclick="resetAsk()">مسح كل البيانات</button>'
- +'<div class="mut" style="margin-top:10px">نظام إدارة الوحدة · إصدار 1.0<br>تصميم وتطوير م. محمد طه</div>')}
+ +'<div class="mut" style="margin-top:10px">نظام إدارة الوحدة · إصدار 1.0<br><span dir="ltr">Mr. Mohamed Taha · H.N - Endoscopy</span></div>')}
 function exportData(){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='unit-management-'+ymd()+'.json';
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('تم تنزيل النسخة الاحتياطية')}
