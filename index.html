@@ -33,11 +33,11 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .sth .stt{font-size:13.5px;font-weight:800;color:var(--pri);display:flex;align-items:center;gap:7px}
 .sth .vo{margin-inline-start:auto;font-size:10px;font-weight:800;color:var(--pri);background:rgba(15,90,95,.10);border-radius:8px;padding:2px 8px}
 .sth .chv{font-size:10px;color:var(--mut)}
-.six{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:9px}
-.six1{background:var(--bg);border-radius:10px;padding:6px 1px 7px;text-align:center;cursor:pointer;min-width:0}
-.six1 b{display:block;font-size:15px;font-weight:800;line-height:1.15}
-.six1 span{display:block;font-size:8.5px;color:var(--mut);line-height:1.2;margin-top:1px}
-.six1 i{display:block;font-style:normal;font-size:7.5px;font-weight:800;line-height:1.15;margin-top:3px;opacity:.85;letter-spacing:0}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}
+.six1{background:var(--bg);border-radius:11px;padding:9px 2px 8px;text-align:center;cursor:pointer;min-width:0}
+.six1 b{display:block;font-size:18px;font-weight:800;line-height:1.12}
+.six1 span{display:block;font-size:9.5px;color:var(--mut);line-height:1.22;margin-top:2px}
+.six1 i{display:block;font-style:normal;font-size:8px;font-weight:800;line-height:1.15;margin-top:3px;opacity:.85;letter-spacing:0}
 .statbox .tiles{margin-top:10px;margin-bottom:10px}
 .statbox .stat{background:var(--bg);border-radius:12px;padding:10px 10px 6px}
 .statbox .stat .h2{margin-bottom:7px}
@@ -110,10 +110,9 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .chip{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:8px 13px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
 .chip.sm{padding:6px 11px;font-size:12px}
-.chipsrow{display:flex;gap:6px;overflow-x:auto;padding:2px 0 3px;scrollbar-width:none;-ms-overflow-style:none}
-.chipsrow::-webkit-scrollbar{display:none}
-.chipsrow .chip{flex:none;white-space:nowrap}
-.chipsrow .chip.add{font-weight:800;padding:6px 10px;color:var(--pri);border-color:var(--pri)}
+.chipsrow{display:flex;flex-direction:column;gap:4px;margin:2px 0 4px}
+.chipsrow .chip{width:100%;text-align:right;padding:7px 12px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chipsrow .chip.add{font-weight:800;color:var(--pri);border-color:var(--pri);text-align:center}
 input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:15px}
 textarea{min-height:70px;resize:vertical}
 label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
@@ -284,7 +283,8 @@ function kpiMonthList(){const out=[],d=new Date();
 function fm(k){const a=String(k).split('-');return MONTHS[+a[1]-1]+' '+a[0]}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function num(n){return (n==null||n==='')?'—':Number(n).toLocaleString('en-US')}
-function toast(t){const b=document.getElementById('flt');b.innerHTML='<div class="card" style="margin:0;text-align:center;font-weight:700">'+esc(t)+'</div>';b.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>b.classList.remove('on'),1800)}
+function toast(t){const b=document.getElementById('flt');b.innerHTML='<div class="card" style="margin:0;text-align:center;font-weight:700">'+esc(t)+'</div>';b.classList.add('on');clearTimeout(window._tt);
+ window._tt=setTimeout(()=>{b.classList.remove('on');const c=cur();if(c.v==='audit'&&c.id==='new'){b.innerHTML='';auditBar()}},1800)}
 
 /* ---------- derived ---------- */
 function score(a){let ok=0,bad=0;ITEMS.forEach(i=>{const r=a.res&&a.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++});
@@ -296,9 +296,13 @@ function openIncidents(){return S.incidents.filter(i=>i.status!=='closed')}
 function kpiMonths(){return Object.keys(S.kpis).sort()}
 function incDays(){return (S.cfg&&+S.cfg.incDays)||14}
 function setIncDays(v){const n=Math.max(1,Math.min(120,+v||14));S.cfg=S.cfg||{};S.cfg.incDays=n;save();toast('مدة متابعة الحادثة '+n+' يوم');render()}
-function incTypes(){return (S.cfg&&S.cfg.incTypes&&S.cfg.incTypes.length)?S.cfg.incTypes:INC_TYPES.slice()}
+function incTypes(){return (S.cfg&&Array.isArray(S.cfg.incTypes))?S.cfg.incTypes:INC_TYPES.slice()}
 function pickIncType(k){const L=incTypes();if(!L[k])return;F.inc=F.inc||{date:ymd(),time:nowHM(),desc:'',type:''};F.inc.type=(F.inc.type===L[k]?'':L[k]);render()}
-function addIncType(){openSheet('نوع حادثة جديد','<input id="nt" placeholder="اسم النوع"><div class="row" style="margin-top:10px"><button class="btn" onclick="saveIncType()">حفظ</button><button class="btn gh" onclick="closeSheet()">إلغاء</button></div>')}
+function addIncType(){const L=incTypes();
+ openSheet('نوع حادثة جديد','<input id="nt" placeholder="اسم النوع"><div class="row" style="margin-top:10px"><button class="btn" onclick="saveIncType()">حفظ</button><button class="btn gh" onclick="closeSheet()">إلغاء</button></div>'
+ +(L.length?'<label class="f" style="margin-top:16px">الأنواع الحالية</label>'+L.map((t,k)=>'<div class="item"><div class="tx">'+esc(t)+'</div><button class="btn ico gh" title="مسح" onclick="delIncType('+k+')">✕</button></div>').join(''):''))}
+function delIncType(k){const L=incTypes().slice();const t=L[k];if(t==null)return;
+ confirmBox('مسح النوع «'+t+'» من القائمة؟',()=>{L.splice(k,1);S.cfg=S.cfg||{};S.cfg.incTypes=L;save();closeSheet();F.inc&&F.inc.type===t&&(F.inc.type='');render();toast('تم مسح النوع')})}
 function saveIncType(){const el=document.getElementById('nt');const v=((el&&el.value)||'').trim();
  if(!v){toast('اكتب النوع');return}
  S.cfg=S.cfg||{};const L=incTypes();if(L.indexOf(v)<0)L.push(v);S.cfg.incTypes=L;save();
@@ -441,7 +445,7 @@ function viewAudit(id){
  h+=list.map(a=>{const sc=score(a);const bd=band(sc);
   return '<div class="item" onclick="go(\'audit/'+a.id+'\')" style="cursor:pointer"><div class="tx"><b>'+fdate(a.date)+'</b>'
   +'<div class="meta"><span class="badge '+bd.c+'">'+sc+'%</span><span>'+badItems(a).length+' ملاحظة</span></div></div>'
-  +'<div class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>'}).join('')
+  +'<button class="btn ico gh" title="مسح" onclick="event.stopPropagation();delAudit(\''+a.id+'\')">✕</button></div>'}).join('')
  +'</div>';
  return h}
 function domainBars(a){
@@ -457,7 +461,7 @@ function viewAuditNew(){
  +'<div><label class="f">المراجع</label><input value="'+esc(A.auditor)+'" oninput="F.audit.auditor=this.value"></div></div></div>';
  DOMAINS.forEach((d,di)=>{
   const its=ITEMS.filter(i=>i.di===di);
-  h+='<div class="card"><div class="h2" style="justify-content:space-between">'+d.ar+' <button class="btn ico gh" onclick="allOk('+di+')">الكل سليم</button></div>';
+  h+='<div class="card"><div class="h2" style="justify-content:space-between">'+d.ar+' <span style="display:flex;gap:6px"><button class="btn ico gh" onclick="allOk('+di+')">الكل سليم</button><button class="btn ico gh" onclick="clearSec('+di+')">مسح</button></span></div>';
   its.forEach(i=>{const r=A.res[i.k]||'';
    h+='<div class="item"><div class="tx">'+esc(i.t)+'</div><div class="three">'
    +'<button id="b_'+i.k+'_ok" class="ok'+(r==='ok'?' on':'')+'" onclick="tap(\''+i.k+'\',\'ok\')">✓</button>'
@@ -472,11 +476,18 @@ function tap(k,r){const A=F.audit;A.res[k]=(A.res[k]===r)?'':r;
  auditBar()}
 function allOk(di){ITEMS.filter(i=>i.di===di).forEach(i=>{F.audit.res[i.k]='ok';
  ['ok','bad','na'].forEach(t=>{const el=document.getElementById('b_'+i.k+'_'+t);if(el)el.classList.toggle('on',t==='ok')})});auditBar()}
+function clearSec(di){const A=F.audit;if(!A)return;const its=ITEMS.filter(i=>i.di===di);
+ const marked=its.filter(i=>A.res[i.k]).length;
+ if(!marked){toast('القسم ده مفيهوش علامات');return}
+ confirmBox('مسح علامات «'+DOMAINS[di].ar+'»؟ كل بنود القسم هترجع من غير علامة.',()=>{its.forEach(i=>{delete A.res[i.k]});render();auditBar();toast('تم مسح علامات القسم')})}
+function clearRound(){const A=F.audit;if(!A)return;
+ if(!ITEMS.filter(i=>A.res[i.k]).length){toast('مفيش علامات في الجولة');return}
+ confirmBox('مسح كل علامات الجولة؟ هتبدأ من جديد.',()=>{A.res={};render();auditBar();toast('تم مسح الجولة')})}
 function auditBar(){const A=F.audit;let ok=0,bad=0,na=0;
  ITEMS.forEach(i=>{const r=A.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++;else if(r==='na')na++});
  const sc=(ok+bad)?Math.round(ok*100/(ok+bad)):0;const done=ok+bad+na;
  const f=document.getElementById('flt');
- f.innerHTML='<button class="btn" onclick="saveAudit()">حفظ الجولة · '+sc+'% · '+done+'/'+ITEMS.length+'</button>';
+ f.innerHTML='<div style="display:flex;gap:8px;align-items:stretch"><button class="btn" onclick="saveAudit()">حفظ الجولة · '+sc+'% · '+done+'/'+ITEMS.length+'</button><button class="btn gh" style="width:auto;padding:0 16px;font-size:13px;flex:none" onclick="clearRound()">مسح</button></div>';
  f.classList.add('on')}
 function saveAudit(){const A=F.audit;let ok=0,bad=0;
  ITEMS.forEach(i=>{const r=A.res[i.k];if(r==='ok')ok++;else if(r==='bad')bad++});
@@ -507,7 +518,7 @@ function viewAuditDetail(id){
   +'<span class="badge '+(x.status==='done'?'ok':'bad')+'">'+(x.status==='done'?'تم':'مفتوح')+'</span></div>').join('')+'</div>';
  h+='<button class="btn gh sm" onclick="delAudit(\''+a.id+'\')">حذف الجولة</button><button class="btn gh sm" onclick="go(\'audit\')">رجوع</button>';
  return h}
-function delAudit(id){confirmBox('حذف الجولة؟ ستبقى الإجراءات المرتبطة بها في المتابعة.',()=>{S.audits=S.audits.filter(a=>a.id!==id);save();go('audit');render()})}
+function delAudit(id){confirmBox('مسح الجولة؟ هتختفي من السجل والتقارير. الإجراءات المرتبطة بها تفضل في المتابعة.',()=>{S.audits=S.audits.filter(a=>a.id!==id);save();go('audit');render()})}
 
 /* ================= 2) KPI ================= */
 function viewKpi(){
@@ -527,6 +538,7 @@ function viewKpi(){
  +'<label class="f">المضاعفات</label><div class="row"><div><input type="number" inputmode="numeric" id="i_compl" value="'+(v.compl==null||v.compl===''?'':v.compl)+'" oninput="kpiSet(\'compl\',this.value)"></div>'
  +'<button class="chip sm'+((String(v.compl)==='0')?' on':'')+'" id="noc" style="flex:none;white-space:nowrap;padding:0 14px" onclick="noCompl()">لا يوجد مضاعفات</button></div>'
  +'<button class="btn" style="margin-top:14px" onclick="saveKpi()">حفظ أرقام '+fm(sel)+'</button>'
+ +(S.kpis[sel]?'<button class="btn gh sm" style="margin-top:10px" onclick="delKpi(\''+sel+'\')">مسح أرقام '+fm(sel)+'</button>':'')
  +'</div>';
  h+='<div id="kpibox">'+kpiBox()+'</div>';
  h+=trendCard();
@@ -564,10 +576,14 @@ function noCompl(){F.kpiVals.compl=0;var i=document.getElementById('i_compl');if
 function saveKpi(){const m=F.kpiM||mk();const v=Object.assign({m:m},F.kpiVals);v.m=m;
  if(!(totalCases(v)>0)){toast('أدخل أرقام الشهر أولاً');return}
  S.kpis[m]=v;save();toast('تم حفظ أرقام '+fm(m));render()}
+function delKpi(m){if(!S.kpis[m]){toast('لا توجد أرقام محفوظة للشهر ده');return}
+ confirmBox('مسح أرقام '+fm(m)+'؟ هتختفي من المؤشرات والتقارير.',()=>{delete S.kpis[m];save();F.kpiVals=null;render();toast('تم مسح أرقام '+fm(m))})}
 function targetsSheet(){
  openSheet('المستهدفات الشهرية','<label class="f">إجمالي الحالات (شهرياً)</label><input type="number" id="t_cases" value="'+S.targets.cases+'">'
  +'<label class="f">أقصى معدل مضاعفات %</label><input type="number" step="0.1" id="t_compl" value="'+S.targets.compl+'">'
- +'<button class="btn" style="margin-top:14px" onclick="saveTargets()">حفظ المستهدفات</button>')}
+ +'<button class="btn" style="margin-top:14px" onclick="saveTargets()">حفظ المستهدفات</button>'
+ +'<button class="btn gh sm" style="margin-top:10px" onclick="resetTargets()">إرجاع المستهدفات الافتراضية</button>')}
+function resetTargets(){confirmBox('إرجاع المستهدفات الافتراضية؟ (300 حالة، 1% مضاعفات)',()=>{S.targets={cases:300,compl:1};save();closeSheet();render();toast('تم إرجاع المستهدفات')})}
 function saveTargets(){S.targets={cases:+document.getElementById('t_cases').value||300,compl:+document.getElementById('t_compl').value||1};
  save();closeSheet();render();toast('تم تحديث المستهدفات')}
 
@@ -585,7 +601,7 @@ function viewPerf(id){
   h+='<div style="margin-top:10px">'+team.list.map(p=>{const b=band(p.sc);
    return '<div class="item" onclick="go(\'perf/'+encodeURIComponent(p.name)+'\')" style="cursor:pointer"><div class="tx"><b>'+esc(p.name)+'</b>'
    +'<div class="meta"><span class="badge '+b.c+'">'+p.sc+'% · '+b.ar+'</span><span>'+fshort(p.date)+'</span></div></div>'
-   +'<div class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>'}).join('')+'</div>'}
+   +'<button class="btn ico gh" title="مسح" onclick="event.stopPropagation();delPerfName(\''+esc(p.name).replace(/'/g,'')+'\')">✕</button></div>'}).join('')+'</div>'}
  h+='</div><button class="btn" onclick="pickStaff()">+ تقييم جديد</button>';
  const low=team.low;
  if(low.length)h+='<div class="card" style="border-inline-start:5px solid var(--bad)"><div class="h2">يحتاج خطة تحسين</div>'
@@ -615,10 +631,13 @@ function viewPerfEval(name){
  +'<button class="btn" style="margin-top:12px" onclick="saveEval()">حفظ التقييم</button></div>';
  if(hist.length)h+='<div class="card"><div class="h2">سجل التقييمات</div>'+hist.map(p=>{const b=band(perfScore(p));
   return '<div class="item"><div class="tx"><b>'+esc(p.period||'')+'</b><div class="meta">'+fdate(p.date)+(p.note?' · '+esc(p.note):'')+'</div></div>'
-  +'<span class="badge '+b.c+'">'+perfScore(p)+'%</span></div>'}).join('')+'</div>';
+  +'<span class="badge '+b.c+'">'+perfScore(p)+'%</span>'
+  +'<button class="btn ico gh" title="مسح" onclick="delPerfId(\''+p.id+'\')">✕</button></div>'}).join('')+'</div>';
  h+='<button class="btn gh sm" onclick="go(\'perf\')">رجوع للفريق</button>';
  return h}
 function evSet(k,n){F.ev.s[k]=n;render()}
+function delPerfName(name){confirmBox('مسح تقييمات '+name+'؟ هيخرج من فريق الوحدة ومن التقارير.',()=>{S.perf=S.perf.filter(p=>p.name!==name);S.extraStaff=(S.extraStaff||[]).filter(n=>n!==name);save();go('perf');render()})}
+function delPerfId(id){confirmBox('مسح التقييم ده من السجل؟',()=>{S.perf=S.perf.filter(p=>p.id!==id);save();render()})}
 function saveEval(){const E=F.ev;const missing=DIMS.filter(d=>!E.s[d.k]);
  if(missing.length){toast('يجب تقييم المعايير الخمسة');return}
  S.perf.push({id:uid('pf'),name:E.name,period:E.period||quarter(),s:Object.assign({},E.s),note:E.note||'',date:ymd()});
@@ -681,6 +700,7 @@ function saveIncEdit(id){const i=S.incidents.find(x=>x.id===id);const E=F.incE;i
  const t=(E.desc||'').trim();if(!t){toast('اكتب الحدث');return}
  i.desc=t;i.imm=(E.imm||'').trim();i.date=E.date||i.date;i.time=E.time||'';save();F.incE=null;toast('تم حفظ التعديل');go('inc')}
 function delInc(id){confirmBox('مسح البلاغ؟ سيُحذف من السجل والمتابعة والتقارير.',()=>{S.incidents=S.incidents.filter(i=>i.id!==id);S.actions=S.actions.filter(a=>!(a.src==='inc'&&a.ref===id));save();go('inc');render()})}
+function delAction(id){confirmBox('مسح الإجراء؟ هيتشال من المتابعة.',()=>{S.actions=S.actions.filter(a=>a.id!==id);save();render()})}
 function doneAction(id){const a=S.actions.find(x=>x.id===id);if(!a)return;
  if(a.status==='done'){a.status='open';a.doneAt=''}else{a.status='done';a.doneAt=ymd()}
  save();render();toast(a.status==='done'?'تم إنجاز الإجراء':'تم إرجاع الإجراء للمفتوح')}
@@ -691,7 +711,8 @@ function followRow(o){
  const dueTxt=o.days==null?'بدون تاريخ':o.days<0?'متأخر '+Math.abs(o.days)+' يوم':o.days===0?'مستحق اليوم':'يتبقى '+o.days+' يوم';
  const dueC=o.days==null?'mut':o.days<0?'bad':o.days<=7?'warn':'ok';
  let btn='';
- if(o.kind==='act')btn='<button class="btn ico gh" onclick="doneAction(\''+o.id+'\')">تم</button>';
+ if(o.kind==='act')btn='<button class="btn ico gh" onclick="doneAction(\''+o.id+'\')">تم</button>'
+  +'<button class="btn ico gh" title="مسح" onclick="delAction(\''+o.id+'\')">✕</button>';
  else if(o.kind==='inc')btn='<button class="btn ico gh" onclick="go(\'inc/'+o.id+'\')">افتح</button>';
  else if(o.kind==='audit')btn='<button class="btn ico gh" onclick="go(\'audit/new\')">ابدأ</button>';
  else if(o.kind==='kpi')btn='<button class="btn ico gh" onclick="go(\'kpi\')">افتح</button>';
