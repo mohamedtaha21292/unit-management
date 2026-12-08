@@ -76,6 +76,7 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .mini>div{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:5px 3px}
 .mini b{display:block;font-weight:800;font-size:15px;line-height:1.2}
 .mini span{display:block;font-size:9.5px;color:var(--mut);line-height:1.25;margin-top:1px}
+.mini .a2{font-size:9px;opacity:.85;margin-top:0}
 .tile,.mini>div{position:relative;transition:transform .1s,opacity .1s}
 .mini>div{cursor:pointer}
 .tile:active,.mini>div:active{transform:scale(.97);opacity:.85}
@@ -339,28 +340,30 @@ function footer(){return '<div class="ft" dir="ltr"><b>Mr. Mohamed Taha</b><br>H
 function viewHome(){
  const b=buckets(),la=lastAudit(),lk=lastKpi(),team=teamStats();
  const openAll=b.late.length+b.week.length+b.later.length+b.none.length;
- const kbad=lk?kpiRows(lk).filter(r=>!r.ok).length:0;
+ const cmk=ymd().slice(0,7);
+ const lkCur=(lk&&String(lk.m||'').slice(0,7)===cmk)?lk:null;
+ const kbad=lkCur?kpiRows(lkCur).filter(r=>!r.ok).length:0;
  const incs=openIncidents();
  const oldest=incs.length?Math.max.apply(null,incs.map(i=>ago(i.date))):0;
  return '<div class="tiles">'
  +'<div class="tile '+(b.late.length?'bad':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+b.late.length+'</div><div class="l">متأخر عن موعده</div><div class="a">راجعه فوراً</div></div>'
  +'<div class="tile '+(openAll?'warn':'ok')+'" onclick="go(\'follow\')">'+arw()+'<div class="n">'+openAll+'</div><div class="l">مفتوح للمتابعة</div><div class="a">راجعه واقفله</div></div>'
- +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')">'+arw()+'<div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div><div class="a">حدّث أرقام الشهر</div></div>'
+ +'<div class="tile '+(kbad?'bad':'ok')+'" onclick="go(\'kpi\')">'+arw()+'<div class="n">'+kbad+'</div><div class="l">مؤشر تحت المستهدف</div><div class="a">'+(lkCur?'راجع المؤشرات':'سجّل أرقام الشهر')+'</div></div>'
  +'</div>'
  +'<div class="card stat"><div class="h2">حالة الوحدة <span class="e">UNIT STATUS</span></div>'
 +(la?('<div class="srow"><div class="ring sm" style="--p:'+score(la)+'%"><i>'+score(la)+'</i></div>'
  +'<div style="flex:1"><div style="font-weight:800;font-size:13px">آخر مراجعة '+score(la)+'%</div>'
  +'<div class="sub" style="font-size:11px">'+fdate(la.date)+(badItems(la).length?' · '+badItems(la).length+' ملاحظة':' · بدون ملاحظات')+'</div></div></div>'):'')
  +'<div class="mini">'
- +'<div onclick="go(\'perf\')">'+arw()+'<b>'+(team.avg?team.avg+'%':'—')+'</b><span>متوسط تقييم الفريق</span></div>'
- +'<div onclick="go(\'inc\')">'+arw()+'<b>'+incs.length+'</b><span>حوادث مفتوحة</span></div>'
- +'<div onclick="go(\'inc\')">'+arw()+'<b>'+(oldest||'—')+'</b><span>أقدم حادثة (يوم)</span></div>'
+ +'<div onclick="go(\'perf\')">'+arw()+'<b>'+(team.avg?team.avg+'%':'—')+'</b><span>متوسط تقييم الفريق</span><span class="a2">قيّم الفريق</span></div>'
+ +'<div onclick="go(\'inc\')">'+arw()+'<b>'+incs.length+'</b><span>حوادث مفتوحة</span><span class="a2">تابعها واقفلها</span></div>'
+ +'<div onclick="go(\'inc\')">'+arw()+'<b>'+(oldest||'—')+'</b><span>أقدم حادثة مفتوحة (يوم)</span></div>'
  +'</div></div>'
 +'<div class="card"><div class="h2">أقسام النظام <span class="e">SYSTEM SECTIONS</span></div><div class="secgrid">'
- +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'لم تبدأ بعد','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
- +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lk?(num(totalCases(lk))+' حالة · '+fm(lk.m)):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
- +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'%'):'قيّم الفريق من هنا','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
- +sec('inc','b4','الإبلاغ عن الحوادث والتحقيق','Incident Reporting & Investigation',incs.length?(incs.length+' حادثة مفتوحة'):'لا توجد حوادث مفتوحة','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01')
+ +sec('audit','b1','مراجعة نظم الإدارة','Auditing Management Systems',la?('آخر جولة '+score(la)+'%'):'ابدأ جولة مراجعة','M9 5h6M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 13l2 2 4-4')
+ +sec('kpi','b2','مؤشرات الأداء','Key Performance Indicators (KPIs)',lkCur?(num(totalCases(lkCur))+' حالة · '+fm(lkCur.m)):'سجّل أرقام الشهر','M4 20V11M10 20V4M16 20v-6M22 20H2')
+ +sec('perf','b3','إدارة الأداء','Performance Management',team.list.length?('متوسط الفريق '+team.avg+'%'):'قيّم الفريق','M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5')
+ +sec('inc','b4','الإبلاغ عن الحوادث والتحقيق','Incident Reporting & Investigation',incs.length?(incs.length+' حادثة — راجعها'):'لا توجد حوادث مفتوحة','M12 3.5l8.5 15.5H3.5zM12 9.5v4M12 16.5h.01')
   +'</div>'
 +'<div class="stile wide b5" onclick="go(\'follow\')">'
  +'<div class="top"><div class="sic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l-1 3 1 3H4zM4 4v17M14.5 13.5h5M14.5 17.5h5"/></svg></div>'
@@ -690,9 +693,9 @@ function followRow(o){
 function viewFollow(){
  const b=buckets();
  const total=b.late.length+b.week.length+b.later.length+b.none.length;
- let h=secHead('Follow-Up','نقطة المتابعة','كل حاجة لسه مفتوحة في النظام في قائمة واحدة: حوادث، إجراءات، مراجعات مستحقة، ومؤشرات تحت المستهدف.')+'<div class="tiles"><div class="tile '+(b.late.length?'bad':'ok')+'"><div class="n">'+b.late.length+'</div><div class="l">متأخر</div></div>'
- +'<div class="tile '+(b.week.length?'warn':'ok')+'"><div class="n">'+b.week.length+'</div><div class="l">هذا الأسبوع</div></div>'
- +'<div class="tile"><div class="n">'+total+'</div><div class="l">إجمالي المفتوح</div></div></div>';
+ let h=secHead('Follow-Up','نقطة المتابعة','كل حاجة لسه مفتوحة في النظام في قائمة واحدة: حوادث، إجراءات، مراجعات مستحقة، ومؤشرات تحت المستهدف.')+'<div class="tiles"><div class="tile '+(b.late.length?'bad':'ok')+'"><div class="n">'+b.late.length+'</div><div class="l">متأخر عن موعده</div><div class="a">راجعه فوراً</div></div>'
+ +'<div class="tile '+(b.week.length?'warn':'ok')+'"><div class="n">'+b.week.length+'</div><div class="l">مستحق هذا الأسبوع</div><div class="a">قرّب ميعاده</div></div>'
+ +'<div class="tile"><div class="n">'+total+'</div><div class="l">إجمالي المفتوح</div><div class="a">كل اللي لسه مفتوح</div></div></div>';
  const grp=(t,arr,c)=>arr.length?'<div class="card"><div class="h2" style="color:var(--'+c+')">'+t+' <span class="badge '+c+'">'+arr.length+'</span></div>'+arr.map(followRow).join('')+'</div>':'';
  h+=grp('متأخر',b.late,'bad')+grp('هذا الأسبوع',b.week,'warn')+grp('لاحقاً',b.later,'pri')+grp('بدون تاريخ',b.none,'mut');
  if(!total)h+='<div class="card"><div class="empty">لا توجد بنود مفتوحة ✓</div></div>';
@@ -770,7 +773,7 @@ function reportHTML(){
  // 5) follow-up
  let fu='';
  const grp=(t,arr,c)=>arr.length?('<div style="margin:5px 0 3px"><span style="font-size:10px;font-weight:800;color:'+c+'">'+t+' ('+arr.length+')</span></div>'
-   +T(['البند','المصدر','المسؤول','الاستحقاق'],arr.map(o=>TR([esc(o.title),esc(o.sub||''),esc(o.owner||'—'),o.due?fshort(o.due):'—'])).join(''),340)):'';
+   +T(['البند','المصدر','المسؤول','الاستحقاق'],arr.map(o=>TR([esc(o.title),esc(o.sub||'')+(o.cad==='monthly'?' · شهري':''),esc(o.owner||'—'),o.due?fshort(o.due):'—'])).join(''),340)):'';
  fu=grp('متأخر',b.late,C.bad)+grp('هذا الأسبوع',b.week,C.warn)+grp('لاحقاً',b.later,C.blue);
  h+=sec('5','نقطة المتابعة','FOLLOW-UP',C.warn,fu,'لا توجد بنود مفتوحة — كل شيء مغلق.');
 
