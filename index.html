@@ -391,7 +391,7 @@ function go(h){location.hash='#/'+h}
 function cur(){const h=(location.hash||'#/home').replace(/^#\/?/,'').split('/');return {v:h[0]||'home',id:h[1]||''}}
 function render(){
  const c=cur();
- const views={home:viewHome,audit:viewAudit,kpi:viewKpi,perf:viewPerf,inc:viewInc,follow:viewFollow,report:viewReport,staffrep:viewStaff,pubrep:viewPub};
+ const views={home:viewHome,audit:viewAudit,kpi:viewKpi,perf:viewPerf,inc:viewInc,follow:viewFollow,report:viewReport,staffrep:viewStaff,pubrep:viewPub,ach:viewAch};
  const f=views[c.v]||viewHome;
  const noFt=(c.v==='report'||c.v==='staffrep'||c.v==='pubrep');
  document.getElementById('app').innerHTML=backBar()+f(c.id)+(noFt?'':footer());
@@ -437,6 +437,7 @@ function viewHome(){
  +'</div>'
  +'</div>'
  +'<div class="card"><div class="h2">التقارير <span class="e">REPORTS</span></div><div class="replist">'
++'<div class="reprow r1" onclick="go(\'ach\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div><div><b>إنجازات الوحدة</b><div class="rmut">صفحة واحدة بأرقام الحالات والمضاعفات — للعرض على الإدارة</div></div><span class="rtag">صفحة</span></div>'
 +'<div class="reprow r1" onclick="go(\'report\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></div><div><b>تقرير مفصل</b><div class="rmut">كل حاجة بالأرقام: مؤشرات، مراجعات، أداء، حوادث، متابعة</div></div><span class="rtag">PDF</span></div>'
 +'<div class="reprow r2" onclick="go(\'staffrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.2a3 3 0 1 0 0-6M18 20c0-2.4-.9-4.4-2.4-5.5"/></svg></div><div><b>تقرير الزملاء</b><div class="rmut">تقييم كل زميل لوحده بالمعايير والسجل — داخلي</div></div><span class="rtag">PDF</span></div>'
 +'<div class="reprow r3" onclick="go(\'pubrep\')"><div class="ric"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18"/></svg></div><div><b>نسخة للجهات الخارجية</b><div class="rmut">بلا أسماء ولا درجات فردية — أرقام مجمّعة فقط</div></div><span class="rtag">PDF</span></div>'
@@ -1097,6 +1098,67 @@ async function downloadReportPDF(){
   toast('تم تنزيل ملف PDF')}
  catch(e){toast('تعذر تجهيز PDF — استخدم زر الطباعة')}}
 
+/* ================= إنجازات الوحدة (صفحة واحدة) ================= */
+function achMonths(){return kpiMonths().filter(k=>S.kpis[k])}
+function viewAch(){
+ const ms=achMonths(), last=ms.length?S.kpis[ms[ms.length-1]]:null, prev=ms.length>1?S.kpis[ms[ms.length-2]]:null;
+ const hd='<div style="background:linear-gradient(135deg,#0a434a,#14707a);border-radius:14px;padding:13px 14px;color:#fff;display:flex;align-items:center;gap:11px">'
+  +'<img src="logo.png" alt="" style="width:46px;height:46px;background:#fff;border-radius:11px;padding:4px;flex:none">'
+  +'<div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:800;line-height:1.2">إنجازات وحدة المناظير</div>'
+  +'<div style="font-size:10.5px;opacity:.92;margin-top:3px">مستشفى العربي · وحدة المناظير</div></div>'
+  +'<div style="font-size:7.5px;opacity:.85;direction:ltr;text-align:left;line-height:1.5;flex:none">AL-ARABY HOSPITAL<br>ENDOSCOPY UNIT</div></div>'
+  +'<div style="height:3px;border-radius:3px;background:linear-gradient(90deg,#b8912f,#f0d67a,#b8912f);margin:7px 2px 0"></div>';
+ if(!last)return '<div class="card" style="padding:11px 11px 14px">'+hd
+  +'<div style="margin-top:10px;text-align:center;padding:16px 8px"><div style="font-weight:800;font-size:13px">لا توجد أرقام شهرية مسجلة</div>'
+  +'<div style="font-size:11px;color:#5f7780;margin-top:5px">سجّل أرقام الشهر في «مؤشرات الأداء» والصفحة تتحسب لوحدها.</div></div></div>';
+ const total=totalCases(last), ptotal=prev?totalCases(prev):0;
+ const delta=ptotal?Math.round((total-ptotal)*100/ptotal):0;
+ const compl=+last.compl||0, rate=total?(compl*100/total):0, lim=(S.targets&&+S.targets.compl)||1;
+ const mline='<div style="display:flex;align-items:center;justify-content:space-between;margin:11px 2px 0">'
+  +'<span style="font-size:13px;font-weight:800;color:#0f5a5f">أرقام شهر '+fm(last.m)+'</span>'
+  +(prev?'<span style="font-size:10px;color:#5f7780">مقارنة بـ '+fm(prev.m)+'</span>':'')+'</div>';
+ const hero='<div style="margin-top:8px;background:#fff;border:1px solid #d5e3e4;border-radius:14px;padding:12px 14px 13px;text-align:center">'
+  +'<div style="font-size:10.5px;font-weight:700;color:#5f7780">إجمالي الحالات</div>'
+  +'<div style="font-size:46px;font-weight:800;color:#0f5a5f;line-height:1.02;margin-top:1px">'+num(total)+'</div>'
+  +'<div style="font-size:10.5px;color:#5f7780">حالة</div>'
+  +(delta?'<div style="display:inline-block;margin-top:7px;border-radius:20px;padding:3px 11px;font-size:10.5px;font-weight:800;background:'+(delta>=0?'#e8f7ee':'#fdeaea')+';color:'+(delta>=0?'#16a34a':'#dc2626')+'">'+(delta>=0?'▲ ':'▼ ')+Math.abs(delta)+'%</div>':'')
+  +'</div>';
+ const procs=[{k:'meda',ar:'منظار معدة',en:'EGD'},{k:'colon',ar:'منظار قولون',en:'COLONOSCOPY'},{k:'both',ar:'معدة وقولون',en:'EGD + COLON'},{k:'ercp',ar:'القنوات المرارية',en:'ERCP'}];
+ const cols=['#0f5a5f','#14707a','#0369a1','#6d28d9'];
+ const tiles='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'
+  +procs.map(function(p,i){var v=+last[p.k]||0, sh=total?Math.round(v*100/total):0;
+   return '<div style="flex:1 1 calc(50% - 4px);min-width:0;background:#fff;border:1px solid #d5e3e4;border-top:3px solid '+cols[i]+';border-radius:12px;padding:9px 10px 8px">'
+    +'<div style="font-size:10px;font-weight:700;color:#5f7780;line-height:1.2">'+p.ar+'</div>'
+    +'<div style="display:flex;align-items:baseline;gap:5px;margin-top:2px"><span style="font-size:25px;font-weight:800;color:'+cols[i]+';line-height:1">'+num(v)+'</span><span style="font-size:9px;color:#5f7780">'+sh+'%</span></div>'
+    +'<div style="height:5px;background:#e8eff0;border-radius:4px;overflow:hidden;margin-top:7px"><i style="display:block;height:5px;width:'+Math.max(3,sh)+'%;background:'+cols[i]+';border-radius:4px"></i></div>'
+    +'<div style="font-size:7.5px;color:#8fa5ab;direction:ltr;text-align:left;margin-top:4px">'+p.en+'</div></div>'}).join('')
+  +'</div>';
+ const exs=extraProc().filter(function(p){return (+last[p.k]||0)>0});
+ const exstrip=exs.length?('<div style="margin-top:8px;background:#fff;border:1px solid #d5e3e4;border-radius:12px;padding:8px 10px"><div style="font-size:9.5px;font-weight:700;color:#5f7780;margin-bottom:5px">إجراءات أخرى</div><div style="display:flex;flex-wrap:wrap;gap:6px">'
+  +exs.map(function(p){return '<span style="background:#eef4f5;border:1px solid #d5e3e4;border-radius:20px;padding:3px 9px;font-size:10px;font-weight:700;color:#0f5a5f">'+p.ar+' <b style="font-size:11px">'+num(+last[p.k]||0)+'</b></span>'}).join('')
+  +'</div></div>'):'';
+ const ch=ms.slice(-3), vals=ch.map(function(k){return totalCases(S.kpis[k])});
+ const mx=Math.max.apply(null,vals.concat([1]));
+ const chart='<div style="margin-top:8px;background:#fff;border:1px solid #d5e3e4;border-radius:12px;padding:10px 12px 9px">'
+  +'<div style="font-size:10.5px;font-weight:800;color:#0f5a5f">آخر '+ch.length+' شهور — إجمالي الحالات</div>'
+  +'<div style="display:flex;align-items:flex-end;gap:10px;height:92px;margin-top:8px">'
+  +ch.map(function(k,i){var v=vals[i], hpx=Math.max(8,Math.round(v*62/mx)), isL=(i===ch.length-1);
+   return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
+    +'<div style="font-size:10px;font-weight:800;color:'+(isL?'#0f5a5f':'#5f7780')+'">'+num(v)+'</div>'
+    +'<div style="width:100%;max-width:46px;height:'+hpx+'px;background:'+(isL?'linear-gradient(180deg,#14707a,#0f5a5f)':'#cfdfe1')+';border-radius:6px 6px 3px 3px;margin-top:4px"></div></div>'}).join('')
+  +'</div><div style="display:flex;gap:10px;margin-top:5px">'
+  +ch.map(function(k){return '<div style="flex:1;text-align:center;font-size:9px;color:#5f7780">'+fm(k).split(' ')[0]+'</div>'}).join('')
+  +'</div></div>';
+ const comp='<div style="display:flex;gap:8px;margin-top:8px">'
+  +'<div style="flex:1;background:#fff;border:1px solid #d5e3e4;border-radius:12px;padding:9px 10px;text-align:center"><div style="font-size:10px;font-weight:700;color:#5f7780">المضاعفات</div>'
+  +'<div style="font-size:23px;font-weight:800;line-height:1.1;margin-top:1px;color:'+(compl?'#b45309':'#16a34a')+'">'+num(compl)+'</div></div>'
+  +'<div style="flex:1;background:#fff;border:1px solid #d5e3e4;border-radius:12px;padding:9px 10px;text-align:center"><div style="font-size:10px;font-weight:700;color:#5f7780">معدل المضاعفات</div>'
+  +'<div style="font-size:23px;font-weight:800;line-height:1.1;margin-top:1px;color:'+(rate>lim?'#dc2626':'#16a34a')+'">'+rate.toFixed(1)+'%</div></div>'
+  +'</div>';
+ const foot='<div style="margin-top:12px;padding-top:8px;border-top:1px solid #d5e3e4;display:flex;align-items:center;justify-content:space-between;font-size:9.5px;color:#5f7780">'
+  +'<span dir="ltr" style="text-align:left;font-weight:700">Mr. Mohamed Taha · H.N - Endoscopy</span><span>'+fdate(ymd())+'</span></div>';
+ return '<div class="card" style="padding:11px 11px 14px">'+hd+mline+hero+tiles+exstrip+chart+comp+foot+'</div>';
+}
 function viewReport(){
  return '<div class="card" style="padding:11px 11px 14px;background:#fff">'+reportHTML()+'</div>'
  +'<button class="btn" onclick="downloadReportPDF()">⬇ تحميل PDF</button>'
