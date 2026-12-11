@@ -1538,5 +1538,10 @@ function doConfirm(){const f=window._cb;closeSheet();if(f)f()}
  try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 })();
 </script>
+<script>
+/* مزامنة بين الموبايل والكمبيوتر */
+window.APP_SYNC={"base":"https://firestore.googleapis.com/v1/projects/endoscopy-booking-b0297/databases/(default)/documents","key":"AIzaSyAb68KhHL0AaAPY4fGfoqEsBQtH8gg9lHI","col":"cg5k8usdoseurbl9o4","doc":"main","keys":["ums_v1"],"pollMs":30000};
+</script>
+<script src="sync.js"></script>
 </body>
 </html>
