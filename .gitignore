@@ -13,3 +13,6 @@ pre-compact.html
 *.pdf
 index.pre-te.html
 *.bak.html
+!icon-180.png
+!favicon-32.png
+!icon-maskable-512.png
