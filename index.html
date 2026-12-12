@@ -262,6 +262,13 @@ body.printing .dt{display:none}
 <div class="flt" id="flt"></div>
 <div class="sheet" id="sheet"><div class="shb" id="sheetBody"></div></div>
 <script>
+/* إزالة سجلات التجربة من البيانات المحلية قبل التحميل */
+(function(){try{var K='ums_v1',raw=localStorage.getItem(K);if(!raw)return;var o=JSON.parse(raw),N='تجربة',n=0;
+if(Array.isArray(o.perf)){var b=o.perf.length;o.perf=o.perf.filter(function(p){return String((p&&p.name)||'').trim()!==N});n+=b-o.perf.length;}
+if(Array.isArray(o.extraStaff)){var b2=o.extraStaff.length;o.extraStaff=o.extraStaff.filter(function(x){return String(x||'').trim()!==N});n+=b2-o.extraStaff.length;}
+if(n){localStorage.setItem(K,JSON.stringify(o));}}catch(e){}})();
+</script>
+<script>
 const KEY='ums_v1';
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DOMAINS=[
@@ -1543,8 +1550,8 @@ function doConfirm(){const f=window._cb;closeSheet();if(f)f()}
 <script src="firebase-firestore-compat.js"></script>
 <script>
 /* مزامنة بين الموبايل والكمبيوتر — بعد تسجيل الدخول بحساب صاحب البرنامج */
-window.APP_SYNC={"col":"cg5k8usdoseurbl9o4","keys":["ums_v1"],"doc":"main","admin":"mohamedtaha21292@gmail.com","fb":{"apiKey":"AIzaSyAb68KhHL0AaAPY4fGfoqEsBQtH8gg9lHI","authDomain":"endoscopy-booking-b0297.firebaseapp.com","projectId":"endoscopy-booking-b0297","appId":"1:996959193080:web:c274a25f1599c63db8f80d"},"prefix":""};
+window.APP_SYNC={"col":"cg5k8usdoseurbl9o4","keys":["ums_v1"],"purge":["تجربة"],"doc":"main","admin":"mohamedtaha21292@gmail.com","fb":{"apiKey":"AIzaSyAb68KhHL0AaAPY4fGfoqEsBQtH8gg9lHI","authDomain":"endoscopy-booking-b0297.firebaseapp.com","projectId":"endoscopy-booking-b0297","appId":"1:996959193080:web:c274a25f1599c63db8f80d"},"prefix":""};
 </script>
-<script src="sync2.js?v=20261212d"></script>
+<script src="sync2.js?v=20261212e"></script>
 </body>
 </html>
