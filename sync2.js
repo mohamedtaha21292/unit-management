@@ -56,6 +56,96 @@
     if (persist) return;
     chipTimer = setTimeout(function () { chip.style.opacity = '0'; }, 2600);
   }
+  /* #del=<exact name>: remove matching records once, then strip the hash (harmless when nothing matches) */
+  function normName(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function isTarget(o, t) {
+    if (!o || typeof o !== 'object') return false;
+    var f = ['name', 'pt', 'patient', 'staffName', 'staff', 'title'];
+    for (var i = 0; i < f.length; i++) { if (normName(o[f[i]]) === t) return true; }
+    return false;
+  }
+  function cleanNode(node, t) {
+    var removed = 0;
+    if (Array.isArray(node)) {
+      var out = [];
+      for (var i = 0; i < node.length; i++) {
+        var it = node[i];
+        if (typeof it === 'string' ? (normName(it) === t) : isTarget(it, t)) { removed++; continue; }
+        var r = cleanNode(it, t);
+        removed += r.removed;
+        out.push(r.value);
+      }
+      return { value: out, removed: removed };
+    }
+    if (node && typeof node === 'object') {
+      var o2 = {};
+      for (var k in node) {
+        if (!Object.prototype.hasOwnProperty.call(node, k)) continue;
+        var r2 = cleanNode(node[k], t);
+        removed += r2.removed;
+        o2[k] = r2.value;
+      }
+      return { value: o2, removed: removed };
+    }
+    return { value: node, removed: 0 };
+  }
+
+  function purgeLocal() {
+    var list = CFG.purge || [], total = 0;
+    if (!list.length) return 0;
+    for (var i = 0; i < KEYS.length; i++) {
+      var key = PREFIX + KEYS[i], val = null;
+      try { val = localStorage.getItem(key); } catch (e) {}
+      if (!val) continue;
+      var obj = null;
+      try { obj = JSON.parse(val); } catch (e) { continue; }
+      var rem = 0;
+      for (var j = 0; j < list.length; j++) {
+        var r = cleanNode(obj, normName(list[j]));
+        obj = r.value; rem += r.removed;
+      }
+      if (rem) { total += rem; try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {} }
+    }
+    return total;
+  }
+
+  function hashDel() {
+    var h = String(location.hash || '');
+    if (h.indexOf('#del=') !== 0) return;
+    var raw = h.slice(5), name = '';
+    try { name = decodeURIComponent(raw); } catch (e) { name = raw; }
+    var t = normName(name);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (!t) return;
+    var removed = 0;
+    for (var i = 0; i < KEYS.length; i++) {
+      var key = PREFIX + KEYS[i], val = null;
+      try { val = localStorage.getItem(key); } catch (e) {}
+      if (!val) continue;
+      var obj = null;
+      try { obj = JSON.parse(val); } catch (e) { continue; }
+      var res = cleanNode(obj, t);
+      if (res.removed) {
+        removed += res.removed;
+        try { localStorage.setItem(key, JSON.stringify(res.value)); } catch (e) {}
+      }
+    }
+    var msg = removed ? ('اتشال ' + removed + ' سجل') : 'مفيش سجل بالاسم ده';
+    try { sessionStorage.setItem('appsync.delmsg', msg); } catch (e) {}
+    ui(msg);
+    if (removed) {
+      setTimeout(function () { try { push(); } catch (e) {} }, 200);
+      setTimeout(function () { try { location.reload(); } catch (e) {} }, 3200);
+    }
+  }
+  function delNotice() {
+    var m = '';
+    try { m = sessionStorage.getItem('appsync.delmsg') || ''; } catch (e) {}
+    if (!m) return;
+    try { sessionStorage.removeItem('appsync.delmsg'); } catch (e) {}
+    setTimeout(function () { ui(m); }, 600);
+  }
+
   function cardAuth() {
     if (!document.body) return;
     var all = document.querySelectorAll('button, a'), anchor = null;
@@ -66,16 +156,21 @@
     var btn = document.getElementById('syncCardBtn');
     if (!anchor) { if (btn) btn.remove(); return; }
     var u = auth && auth.currentUser ? String(auth.currentUser.email || '') : '';
-    if (!u) { if (btn) btn.remove(); return; }
     if (!btn) {
       btn = document.createElement('button');
       btn.id = 'syncCardBtn';
       btn.type = 'button';
       btn.setAttribute('dir', 'rtl');
-      btn.style.cssText = 'display:block;width:100%;margin-top:10px;padding:8px 12px;border:1px solid rgba(0,0,0,.12);background:#f1f5f5;color:#33484c;border-radius:10px;font:13px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;cursor:pointer';
     }
-    btn.textContent = 'خروج (' + u + ')';
-    btn.onclick = function () { if (!auth) return; if (auth.currentUser) auth.signOut(); else signIn(); };
+    if (u) {
+      btn.style.cssText = 'display:block;width:100%;margin-top:10px;padding:8px 12px;border:1px solid rgba(0,0,0,.12);background:#f1f5f5;color:#33484c;border-radius:10px;font:13px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;cursor:pointer';
+      btn.textContent = 'خروج (' + u + ')';
+      btn.onclick = function () { if (auth && auth.currentUser) auth.signOut(); };
+    } else {
+      btn.style.cssText = 'display:block;width:100%;margin-top:10px;padding:9px 12px;border:1px solid #0c7a6b;background:#e8f7ee;color:#0c7a6b;border-radius:10px;font:13.5px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-weight:700;cursor:pointer';
+      btn.textContent = 'تسجيل الدخول بحساب جوجل';
+      btn.onclick = function () { signIn(); };
+    }
     if (anchor.parentNode && btn.previousElementSibling !== anchor) anchor.parentNode.insertBefore(btn, anchor.nextSibling);
   }
   function watchCard() {
@@ -94,7 +189,7 @@
     refreshBtn.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:2147483000;font:12px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#fff;color:#1f262a;border:1px solid rgba(0,0,0,.16);padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer';
     refreshBtn.onclick = function () {
       if (!navigator.onLine) { ui('مفيش إنترنت دلوقتي'); return; }
-      if (!auth || !auth.currentUser) { ui('مش مسجل دخول — بيفتح تسجيل الدخول…'); signIn(); return; }
+      if (!auth || !auth.currentUser) { signIn(); return; }
       try { sessionStorage.setItem('appsync.refreshed', '1'); } catch (e) {}
       try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }); } catch (e) {}
       ui('بيحدّث…');
@@ -211,10 +306,21 @@
   function stop() { if (unsub) { unsub(); unsub = null; } }
 
   function signIn() {
-    if (!auth) return;
+    if (!auth) { ui('المزامنة لسه بتجهز — اقفل الصفحة وافتحها تاني'); return; }
     var p = new firebase.auth.GoogleAuthProvider();
     p.setCustomParameters({ prompt: 'select_account' });
-    auth.signInWithPopup(p).catch(function () { ui('تعذر الدخول — جرّب تاني', signIn); });
+    auth.signInWithPopup(p).catch(function (e) {
+      var c = String((e && e.code) || '');
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') {
+        ui('المتصفح منع نافذة جوجل — اسمح بالنوافذ المنبثقة وجرب تاني', signIn, true);
+      } else if (c === 'auth/unauthorized-domain') {
+        ui('اللينك ده مش مسموح في إعدادات جوجل', null, true);
+      } else if (c === 'auth/popup-closed-by-user') {
+        ui('قفلت نافذة جوجل قبل ما تختار الحساب — اضغط هنا وجرب تاني', signIn, true);
+      } else {
+        ui('تعذر الدخول — اضغط هنا وجرب تاني', signIn, true);
+      }
+    });
   }
 
   function boot() {
@@ -224,8 +330,8 @@
       addRefreshButton();
       cardAuth(); watchCard();
       setTimeout(cardAuth, 800); setTimeout(cardAuth, 2500);
-      delNotice();
-      refreshNotice();
+      try { if (typeof delNotice === 'function') delNotice(); } catch (e) {}
+      try { refreshNotice(); } catch (e) {}
       firebase.initializeApp(CFG.fb);
       db = firebase.firestore();
       auth = firebase.auth();
