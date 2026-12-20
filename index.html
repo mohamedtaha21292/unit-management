@@ -110,6 +110,7 @@ main{padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px));max-width:76
 .btn.sm{padding:10px;font-size:13.5px;margin-bottom:8px}
 .btn.gh{background:none;color:var(--pri);border:1.5px solid var(--pri)}
 .btn.warn{background:var(--warn)}.btn.bad{background:var(--bad)}.btn.ok{background:var(--ok)}
+.btn.ghbad{background:none;color:var(--bad);border:1.5px solid var(--bad)}
 .btn.dim{opacity:.45}
 .btn.ico{width:auto;padding:7px 12px;font-size:12.5px;border-radius:10px}
 .row{display:flex;gap:8px}.row>*{flex:1}
@@ -390,7 +391,7 @@ function buckets(){const it=followItems();const b={late:[],week:[],later:[],none
  it.forEach(o=>{if(o.days==null)b.none.push(o);else if(o.days<0)b.late.push(o);else if(o.days<=7)b.week.push(o);else b.later.push(o)});
  [b.late,b.week,b.later,b.none].forEach(a=>a.sort((x,y)=>(x.days==null?999:x.days)-(y.days==null?999:y.days)));
  return b}
-function teamStats(){const by={};S.perf.forEach(p=>{const cur=by[p.name];if(!cur||(p.date||'')>(cur.date||''))by[p.name]=p});
+function teamStats(per){const by={};S.perf.forEach(p=>{if(per&&String(p.period||'')!==String(per))return;const cur=by[p.name];if(!cur||(p.date||'')>(cur.date||''))by[p.name]=p});
  const list=Object.values(by).map(p=>({name:p.name,sc:perfScore(p),date:p.date}));
  return {list:list.sort((a,b)=>b.sc-a.sc),avg:list.length?Math.round(list.reduce((a,b)=>a+b.sc,0)/list.length):0,
   low:list.filter(p=>p.sc<60)}}
@@ -664,12 +665,13 @@ function addStaffAsk(){openSheet('إضافة زميل','<input id="news" placeho
 function viewPerf(id){
  const H=secHead('Performance Management','إدارة الأداء','تقييم سريع لكل زميل بالبنود، ومتوسط الفريق يظهر في حالة الوحدة.');
  if(id)return H+viewPerfEval(decodeURIComponent(id));
- const t=teamSheet(),names=staffNames(),team=teamStats();
+ const t=teamSheet(),names=staffNames(),team=teamStats(t.period);
  let h=H+'<div class="card"><div class="row" style="align-items:flex-end">'
   +'<div><label class="f">الفترة</label><input id="tp" value="'+esc(t.period)+'" onchange="teamPeriod(this.value)"></div>'
   +'<div><label class="f">متوسط الفريق</label><div style="font-size:22px;font-weight:800;color:var(--pri)">'+team.avg+'%</div></div></div>'
   +'<div class="mut" style="margin-top:6px">'+team.list.length+' زميل مقيّم · '+names.length+' في القائمة</div>'
   +'<button class="btn" style="margin-top:12px" onclick="saveAllEvals()">حفظ الكل</button>'
+  +'<button class="btn ghbad sm" style="margin-top:8px" onclick="clearPerfPeriod()">مسح الكل</button>'
   +'<div id="temsg">'+(t.msg?'<div class="teok">'+t.msg+'</div>':'')+'</div></div>';
  if(!names.length)return h+'<div class="card"><div class="empty">لا يوجد زملاء في القائمة — أضف زميلاً.</div></div>'
   +'<button class="btn gh sm" onclick="addStaffAsk()">+ إضافة زميل</button>';
@@ -716,6 +718,16 @@ function viewPerfEval(name){
 function evSet(k,n){F.ev.s[k]=n;render()}
 function delPerfName(name){confirmBox('مسح تقييمات '+name+'؟ هيخرج من فريق الوحدة ومن التقارير.',()=>{S.perf=S.perf.filter(p=>p.name!==name);S.extraStaff=(S.extraStaff||[]).filter(n=>n!==name);save();go('perf');render()})}
 function delPerfId(id){confirmBox('مسح التقييم ده من السجل؟',()=>{S.perf=S.perf.filter(p=>p.id!==id);save();render()})}
+function clearPerfPeriod(){
+ const t=teamSheet(),per=(t.period||'').trim()||quarter();
+ const n=S.perf.filter(p=>String(p.period||'')===per).length;
+ const draft=Object.keys(t.rows||{}).filter(k=>DIMS.some(d=>+((t.rows[k]||{})[d.k])>0)).length;
+ if(!n&&!draft){toast('مفيش تقييمات للفترة '+per+' عشان تتمسح');return}
+ const what=n?('كل تقييمات الفترة '+per+' ('+n+' تقييم)'):('التقييمات اللي لسه مش محفوظة للفترة '+per);
+ confirmBox('مسح '+what+'؟ مفيش رجوع.',()=>{
+  if(n)S.perf=S.perf.filter(p=>String(p.period||'')!==per);
+  t.rows={};t.msg='';save();render();
+  toast(n?('اتمسح '+n+' تقييم — الفريق رجع «لم يُقيَّم»'):'اتمسح اللي كان متحدد — الفريق «لم يُقيَّم»')})}
 function saveEval(){const E=F.ev;const missing=DIMS.filter(d=>!E.s[d.k]);
  if(missing.length){toast('يجب تقييم المعايير الخمسة');return}
  S.perf.push({id:uid('pf'),name:E.name,period:E.period||quarter(),s:Object.assign({},E.s),note:E.note||'',date:ymd()});
