@@ -309,10 +309,23 @@
     if (!auth) { ui('المزامنة لسه بتجهز — اقفل الصفحة وافتحها تاني'); return; }
     var p = new firebase.auth.GoogleAuthProvider();
     p.setCustomParameters({ prompt: 'select_account' });
+    var ssR = 'appsync.' + COL + '.redirect';
+    var setRF = function (v) { try { if (v) sessionStorage.setItem(ssR, '1'); else sessionStorage.removeItem(ssR); } catch (e) {} };
+    var toRedirect = function () {
+      setRF(true);
+      ui('بيفتح صفحة تسجيل الدخول…');
+      var go = function () {
+        return auth.signInWithRedirect(p).catch(function () {
+          setRF(false);
+          ui('تعذر فتح تسجيل الدخول — اضغط هنا وجرّب تاني', signIn);
+        });
+      };
+      try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(go, go); } catch (e) { go(); }
+    };
     auth.signInWithPopup(p).catch(function (e) {
       var c = String((e && e.code) || '');
       if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') {
-        ui('المتصفح منع نافذة جوجل — اسمح بالنوافذ المنبثقة وجرب تاني', signIn, true);
+        toRedirect();
       } else if (c === 'auth/unauthorized-domain') {
         ui('اللينك ده مش مسموح في إعدادات جوجل', null, true);
       } else if (c === 'auth/popup-closed-by-user') {
@@ -344,6 +357,21 @@
         } catch (e) {}
         cardAuth();
       });
+      try {
+        auth.getRedirectResult().then(function (res) {
+          var was = false;
+          try { was = sessionStorage.getItem('appsync.' + COL + '.redirect') === '1'; sessionStorage.removeItem('appsync.' + COL + '.redirect'); } catch (e) {}
+          if (res && res.user) {
+            var em2 = String(res.user.email || '').toLowerCase();
+            ui(em2 === ADMIN ? 'تم تسجيل الدخول ✓' : 'الحساب ده مش صاحب البرنامج');
+          } else if (was) {
+            ui('الدخول ما كملش — اضغط هنا وجرب تاني', signIn);
+          }
+        }).catch(function () {
+          try { sessionStorage.removeItem('appsync.' + COL + '.redirect'); } catch (e) {}
+          ui('تعذر الدخول — اضغط هنا وجرب تاني', signIn);
+        });
+      } catch (e) {}
     } catch (e) {}
   }
 
